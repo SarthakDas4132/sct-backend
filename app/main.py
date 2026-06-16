@@ -3,12 +3,16 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.core.config import settings
+from app.core.database import Base, engine
 from app.core.exceptions import InsufficientStockError, InventoryError, NotFoundError, ValidationError
+from app.models import bill, bill_item, product  # noqa: F401 - registers models with Base
 from app.routers.bills import router as bills_router
 from app.routers.dashboard import router as dashboard_router
 from app.routers.products import router as products_router
 from app.routers.stock import router as stock_router
 
+
+Base.metadata.create_all(bind=engine)
 
 app = FastAPI(
     title=settings.app_name,

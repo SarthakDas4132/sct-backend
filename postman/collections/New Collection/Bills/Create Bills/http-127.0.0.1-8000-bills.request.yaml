@@ -1,0 +1,24 @@
+$kind: http-request
+name: http://127.0.0.1:8000/bills
+url: http://127.0.0.1:8000/bills
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"customer_name\": \"chinmay\",\r
+
+    \  \"items\": [\r
+
+    \    {\r
+
+    \      \"product_id\": 2,\r
+
+    \      \"quantity\": 10\r
+
+    \    }\r
+
+    \  ]\r
+
+    }"
+order: 1781586880970

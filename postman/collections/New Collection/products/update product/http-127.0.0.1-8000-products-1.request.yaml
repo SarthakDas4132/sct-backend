@@ -1,0 +1,20 @@
+$kind: http-request
+name: http://127.0.0.1:8000/products/1
+url: http://127.0.0.1:8000/products/1
+method: PUT
+body:
+  type: json
+  content: "{\r
+
+    \  \"name\": \"coke\",\r
+
+    \  \"current_stock\": 100,\r
+
+    \  \"purchase_price\": 80,\r
+
+    \  \"selling_price\": 100,\r
+
+    \  \"is_active\": true\r
+
+    }"
+order: 1781586382628

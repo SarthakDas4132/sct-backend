@@ -1,0 +1,14 @@
+$kind: http-request
+name: http://127.0.0.1:8000/stock/add
+url: http://127.0.0.1:8000/stock/add
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"product_id\": 1,\r
+
+    \  \"quantity\": 200\r
+
+    }"
+order: 1781586600998

@@ -1,0 +1,5 @@
+$kind: http-request
+name: http://127.0.0.1:8000/products
+url: http://127.0.0.1:8000/products
+method: GET
+order: 1781586303983
