@@ -4,21 +4,14 @@ url: http://127.0.0.1:8000/bills
 method: POST
 body:
   type: json
-  content: "{\r
-
-    \  \"customer_name\": \"chinmay\",\r
-
-    \  \"items\": [\r
-
-    \    {\r
-
-    \      \"product_id\": 2,\r
-
-    \      \"quantity\": 10\r
-
-    \    }\r
-
-    \  ]\r
-
-    }"
+  content: |-
+    {
+      "customer_id": 1,
+      "items": [
+        {
+          "product_id": 1,
+          "quantity": 10
+        }
+      ]
+    }
 order: 1781586880970

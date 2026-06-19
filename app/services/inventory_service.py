@@ -3,7 +3,9 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.core.exceptions import NotFoundError, ValidationError
+from app.models.customer import Customer
 from app.models.product import Product
+from app.models.warranty import Warranty
 from app.schemas.product import ProductCreate, ProductUpdate
 from app.schemas.stock import StockAddRequest
 
@@ -95,6 +97,7 @@ class InventoryService:
 
         from app.models.bill import Bill
 
+        total_customers = db.execute(select(func.count(Customer.id))).scalar_one()
         total_products = db.execute(select(func.count(Product.id))).scalar_one()
         current_stock_value = db.execute(
             select(func.coalesce(func.sum(Product.current_stock * Product.purchase_price), 0))
@@ -115,10 +118,15 @@ class InventoryService:
             .where(Product.is_active.is_(True))
             .where(Product.current_stock < settings.low_stock_threshold)
         ).scalar_one()
+        active_warranties = db.execute(
+            select(func.count(Warranty.id)).where(Warranty.status == "active")
+        ).scalar_one()
 
         return {
+            "total_customers": int(total_customers or 0),
             "total_products": int(total_products or 0),
             "current_stock_value": Decimal(str(current_stock_value or 0)).quantize(Decimal("0.01")),
             "todays_sales": Decimal(str(todays_sales or 0)).quantize(Decimal("0.01")),
-            "low_stock_count": int(low_stock_count or 0),
+            "low_stock_products": int(low_stock_count or 0),
+            "active_warranties": int(active_warranties or 0),
         }

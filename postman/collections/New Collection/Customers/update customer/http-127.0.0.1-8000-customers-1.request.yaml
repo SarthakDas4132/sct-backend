@@ -1,0 +1,24 @@
+$kind: http-request
+name: http://127.0.0.1:8000/customers/1
+url: http://127.0.0.1:8000/customers/1
+method: PUT
+body:
+  type: json
+  content: "{\r
+
+    \   \"name\": \"Om\",\r
+
+    \        \"mobile\": \"9822000559\",\r
+
+    \        \"email\": \"ram221@gmail.com\",\r
+
+    \        \"address\": \"abc.pqr\",\r
+
+    \        \"city\": \"pune\",\r
+
+    \        \"state\": \"maha\",\r
+
+    \        \"pincode\": \"432312\"\r
+
+    }"
+order: 1781771631123

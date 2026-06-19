@@ -5,9 +5,7 @@ from sqlalchemy import engine_from_config, pool
 
 from app.core.config import settings
 from app.core.database import Base
-from app.models.bill import Bill
-from app.models.bill_item import BillItem
-from app.models.product import Product
+from app import models  # noqa: F401 - registers models with Base metadata
 
 config = context.config
 config.set_main_option("sqlalchemy.url", settings.database_url)
@@ -54,4 +52,3 @@ if context.is_offline_mode():
     run_migrations_offline()
 else:
     run_migrations_online()
-

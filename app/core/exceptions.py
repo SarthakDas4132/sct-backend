@@ -13,3 +13,10 @@ class ValidationError(InventoryError):
 class InsufficientStockError(InventoryError):
     pass
 
+
+class QRCodeGenerationError(InventoryError):
+    pass
+
+
+class InvoiceGenerationError(InventoryError):
+    pass

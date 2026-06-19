@@ -4,13 +4,22 @@ from fastapi.responses import JSONResponse
 
 from app.core.config import settings
 from app.core.database import Base, engine
-from app.core.exceptions import InsufficientStockError, InventoryError, NotFoundError, ValidationError
-from app.models import bill, bill_item, product  # noqa: F401 - registers models with Base
+from app.core.exceptions import (
+    InsufficientStockError,
+    InventoryError,
+    InvoiceGenerationError,
+    NotFoundError,
+    QRCodeGenerationError,
+    ValidationError,
+)
+from app.models import bill, bill_item, customer, product, service_record, warranty  # noqa: F401
 from app.routers.bills import router as bills_router
+from app.routers.customer_services import router as customer_services_router
+from app.routers.customers import router as customers_router
 from app.routers.dashboard import router as dashboard_router
 from app.routers.products import router as products_router
+from app.routers.services import router as services_router
 from app.routers.stock import router as stock_router
-
 
 Base.metadata.create_all(bind=engine)
 
@@ -18,7 +27,7 @@ app = FastAPI(
     title=settings.app_name,
     debug=settings.debug,
     version="1.0.0",
-    description="FastAPI backend for inventory, stock, billing, invoice generation, and dashboard reporting.",
+    description="FastAPI backend for inventory, billing, customers, warranty, service records and dashboard.",
 )
 
 if settings.cors_origins:
@@ -32,22 +41,32 @@ if settings.cors_origins:
 
 
 @app.exception_handler(NotFoundError)
-def not_found_exception_handler(_: Request, exc: NotFoundError) -> JSONResponse:
+def not_found_handler(_: Request, exc: NotFoundError) -> JSONResponse:
     return JSONResponse(status_code=404, content={"detail": str(exc)})
 
 
 @app.exception_handler(ValidationError)
-def validation_exception_handler(_: Request, exc: ValidationError) -> JSONResponse:
+def validation_handler(_: Request, exc: ValidationError) -> JSONResponse:
     return JSONResponse(status_code=400, content={"detail": str(exc)})
 
 
 @app.exception_handler(InsufficientStockError)
-def stock_exception_handler(_: Request, exc: InsufficientStockError) -> JSONResponse:
+def stock_handler(_: Request, exc: InsufficientStockError) -> JSONResponse:
     return JSONResponse(status_code=409, content={"detail": str(exc)})
 
 
+@app.exception_handler(QRCodeGenerationError)
+def qr_code_handler(_: Request, exc: QRCodeGenerationError) -> JSONResponse:
+    return JSONResponse(status_code=500, content={"detail": str(exc)})
+
+
+@app.exception_handler(InvoiceGenerationError)
+def invoice_generation_handler(_: Request, exc: InvoiceGenerationError) -> JSONResponse:
+    return JSONResponse(status_code=500, content={"detail": str(exc)})
+
+
 @app.exception_handler(InventoryError)
-def inventory_exception_handler(_: Request, exc: InventoryError) -> JSONResponse:
+def inventory_handler(_: Request, exc: InventoryError) -> JSONResponse:
     return JSONResponse(status_code=400, content={"detail": str(exc)})
 
 
@@ -59,4 +78,7 @@ def root() -> dict[str, str]:
 app.include_router(products_router)
 app.include_router(stock_router)
 app.include_router(bills_router)
+app.include_router(customers_router)
+app.include_router(customer_services_router)
+app.include_router(services_router)
 app.include_router(dashboard_router)

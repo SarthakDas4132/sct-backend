@@ -37,4 +37,3 @@ def get_invoice(bill_id: int, db: Session = Depends(get_db)) -> StreamingRespons
         media_type="application/pdf",
         headers={"Content-Disposition": f'attachment; filename="{filename}"'},
     )
-

@@ -6,7 +6,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    app_name: str = "Inventory & Billing System"
+    app_name: str = "Inventory Billing Service"
     debug: bool = False
     database_url: str = Field(
         default="postgresql+psycopg2://postgres:postgres@localhost:5432/inventory_billing"
@@ -14,6 +14,12 @@ class Settings(BaseSettings):
     database_echo: bool = False
     cors_origins: List[str] = Field(default_factory=lambda: ["*"])
     low_stock_threshold: int = 10
+    company_name: str = "Chinmay Trading Co."
+    company_address: str = "123 Market Road, Business City"
+    company_phone: str = "+91-7248961513"
+    company_email: str = "ck4141@gmail.com"
+    public_base_url: str = "http://localhost:8000"
+    default_warranty_months: int = 12
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 

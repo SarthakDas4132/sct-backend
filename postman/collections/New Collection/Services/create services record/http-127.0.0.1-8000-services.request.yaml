@@ -1,0 +1,18 @@
+$kind: http-request
+name: http://127.0.0.1:8000/services
+url: http://127.0.0.1:8000/services
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"customer_id\": 2,\r
+
+    \  \"product_id\": 1,\r
+
+    \  \"service_date\": \"2026-06-18\",\r
+
+    \  \"remarks\": \"Done\"\r
+
+    }"
+order: 1781772332141

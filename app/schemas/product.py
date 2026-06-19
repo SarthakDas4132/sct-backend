@@ -8,7 +8,7 @@ from app.schemas.common import ORMBaseModel
 
 class ProductBase(ORMBaseModel):
     name: str = Field(min_length=1, max_length=255)
-    current_stock: int = Field(ge=0)
+    current_stock: int = Field(default=0, ge=0)
     purchase_price: Decimal = Field(gt=0)
     selling_price: Decimal = Field(gt=0)
     is_active: bool = True
@@ -45,4 +45,3 @@ class ProductRead(ORMBaseModel):
     created_at: datetime
     updated_at: datetime
     is_active: bool
-
