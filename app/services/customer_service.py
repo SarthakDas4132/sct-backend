@@ -7,6 +7,7 @@ from app.core.exceptions import NotFoundError, ValidationError
 from app.models.bill import Bill
 from app.models.bill_item import BillItem
 from app.models.customer import Customer
+from app.services.customer_qr_service import CustomerQRService
 from app.schemas.customer import CustomerCreate, CustomerUpdate, PurchasedProductRead
 
 
@@ -22,6 +23,8 @@ class CustomerService:
             raise ValidationError("Customer with this mobile number already exists.")
         customer = Customer(customer_code=CustomerService._build_customer_code(), **payload.model_dump())
         db.add(customer)
+        db.flush()
+        CustomerQRService.ensure_customer_qr(db, customer)
         db.commit()
         db.refresh(customer)
         return customer
@@ -70,6 +73,7 @@ class CustomerService:
                 selectinload(Customer.bills).selectinload(Bill.items),
                 selectinload(Customer.warranties),
                 selectinload(Customer.service_records),
+                selectinload(Customer.qr),
             )
         ).scalar_one_or_none()
         if customer is None:
@@ -102,4 +106,5 @@ class CustomerService:
             "bill_history": sorted(customer.bills, key=lambda b: b.created_at, reverse=True),
             "warranties": sorted(customer.warranties, key=lambda w: w.expiry_date, reverse=True),
             "service_history": sorted(customer.service_records, key=lambda s: s.service_date, reverse=True),
+            "qr": customer.qr,
         }

@@ -1,4 +1,5 @@
 import 'bill_model.dart';
+import 'customer_qr_model.dart';
 import 'service_record_model.dart';
 import 'warranty_model.dart';
 
@@ -95,6 +96,7 @@ class CustomerProfileModel {
   final List<BillModel> billHistory;
   final List<WarrantyModel> warranties;
   final List<ServiceRecordModel> serviceHistory;
+  final CustomerQrModel? qr;
 
   CustomerProfileModel({
     required this.customer,
@@ -102,6 +104,7 @@ class CustomerProfileModel {
     required this.billHistory,
     required this.warranties,
     required this.serviceHistory,
+    required this.qr,
   });
 
   factory CustomerProfileModel.fromJson(Map<String, dynamic> json) => CustomerProfileModel(
@@ -114,5 +117,19 @@ class CustomerProfileModel {
         serviceHistory: (json['service_history'] as List? ?? [])
             .map((e) => ServiceRecordModel.fromJson(e))
             .toList(),
+        qr: json['qr'] == null ? null : CustomerQrModel.fromJson(Map<String, dynamic>.from(json['qr'] as Map)),
       );
+
+  CustomerProfileModel copyWith({
+    CustomerQrModel? qr,
+  }) {
+    return CustomerProfileModel(
+      customer: customer,
+      purchasedProducts: purchasedProducts,
+      billHistory: billHistory,
+      warranties: warranties,
+      serviceHistory: serviceHistory,
+      qr: qr ?? this.qr,
+    );
+  }
 }

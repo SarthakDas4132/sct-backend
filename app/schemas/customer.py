@@ -46,6 +46,18 @@ class CustomerRead(CustomerBase):
     created_at: datetime
 
 
+class CustomerQRRead(ORMBaseModel):
+    id: int
+    customer_id: int
+    qr_code: str
+    qr_image: str
+    created_at: datetime
+
+
+class CustomerQRScanRequest(ORMBaseModel):
+    qr_value: str = Field(min_length=1, max_length=1000)
+
+
 class PurchasedProductRead(ORMBaseModel):
     bill_id: int
     bill_number: str
@@ -63,6 +75,7 @@ class CustomerProfileRead(ORMBaseModel):
     bill_history: list["BillRead"]
     warranties: list["WarrantyRead"]
     service_history: list["ServiceRecordRead"]
+    qr: CustomerQRRead | None = None
 
 
 from app.schemas.bill import BillRead  # noqa: E402

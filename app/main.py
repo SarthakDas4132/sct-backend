@@ -1,6 +1,9 @@
+from pathlib import Path
+
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.core.config import settings
 from app.core.database import Base, engine
@@ -12,16 +15,29 @@ from app.core.exceptions import (
     QRCodeGenerationError,
     ValidationError,
 )
-from app.models import bill, bill_item, customer, product, service_record, warranty  # noqa: F401
+from app.core.schema_sync import (
+    sync_legacy_customer_schema,
+    sync_legacy_product_schema,
+    sync_legacy_warranty_schema,
+)
+from app.models import bill, bill_item, customer, customer_qr, product, service_record, warranty  # noqa: F401
 from app.routers.bills import router as bills_router
 from app.routers.customer_services import router as customer_services_router
 from app.routers.customers import router as customers_router
 from app.routers.dashboard import router as dashboard_router
 from app.routers.products import router as products_router
+from app.routers.warranties import router as warranties_router
 from app.routers.services import router as services_router
 from app.routers.stock import router as stock_router
 
 Base.metadata.create_all(bind=engine)
+sync_legacy_product_schema(engine)
+sync_legacy_warranty_schema(engine)
+sync_legacy_customer_schema(engine)
+product_upload_dir = Path(settings.product_image_upload_dir)
+product_upload_dir.mkdir(parents=True, exist_ok=True)
+warranty_upload_dir = Path(settings.warranty_document_upload_dir)
+warranty_upload_dir.mkdir(parents=True, exist_ok=True)
 
 app = FastAPI(
     title=settings.app_name,
@@ -38,6 +54,8 @@ if settings.cors_origins:
         allow_methods=["*"],
         allow_headers=["*"],
     )
+
+app.mount("/uploads", StaticFiles(directory=str(product_upload_dir.parent)), name="uploads")
 
 
 @app.exception_handler(NotFoundError)
@@ -81,4 +99,5 @@ app.include_router(bills_router)
 app.include_router(customers_router)
 app.include_router(customer_services_router)
 app.include_router(services_router)
+app.include_router(warranties_router)
 app.include_router(dashboard_router)

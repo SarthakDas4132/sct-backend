@@ -27,3 +27,5 @@ class Bill(Base):
 
     customer = relationship("Customer", back_populates="bills")
     items = relationship("BillItem", back_populates="bill", cascade="all, delete-orphan", lazy="selectin")
+    warranties = relationship("Warranty", back_populates="bill", cascade="all, delete-orphan")
+    customer_products = relationship("CustomerProduct", back_populates="bill", cascade="all, delete-orphan")

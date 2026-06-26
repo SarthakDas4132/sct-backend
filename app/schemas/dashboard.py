@@ -1,6 +1,9 @@
 from decimal import Decimal
 
+from pydantic import Field
+
 from app.schemas.common import ORMBaseModel
+from app.schemas.warranty import WarrantyExpiryAlertRead
 
 
 class DashboardSummary(ORMBaseModel):
@@ -10,3 +13,4 @@ class DashboardSummary(ORMBaseModel):
     todays_sales: Decimal
     low_stock_products: int
     active_warranties: int
+    warranty_expiry_alerts: list[WarrantyExpiryAlertRead] = Field(default_factory=list)

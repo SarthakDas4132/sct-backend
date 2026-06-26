@@ -10,6 +10,7 @@ class QrScannerScreen extends StatefulWidget {
 }
 
 class _QrScannerScreenState extends State<QrScannerScreen> {
+  static const String _appScheme = 'inventory-billing';
   final MobileScannerController _controller = MobileScannerController();
   final TextEditingController _manual = TextEditingController();
   bool _handled = false;
@@ -24,16 +25,11 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
   int? _extractCustomerId(String value) {
     final uri = Uri.tryParse(value);
     if (uri != null) {
+      if (uri.scheme != _appScheme) return null;
       final fromQuery = int.tryParse(uri.queryParameters['customer_id'] ?? '');
       if (fromQuery != null) return fromQuery;
-      final segments = uri.pathSegments;
-      final index = segments.indexOf('customers');
-      if (index != -1 && index + 1 < segments.length) {
-        return int.tryParse(segments[index + 1]);
-      }
     }
-    final match = RegExp(r'customers/(\d+)').firstMatch(value);
-    return match == null ? int.tryParse(value.trim()) : int.tryParse(match.group(1)!);
+    return int.tryParse(value.trim());
   }
 
   void _openProfile(String value) {
@@ -61,7 +57,7 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
               controller: _controller,
               onDetect: (capture) {
                 final code = capture.barcodes.firstOrNull?.rawValue;
-                if (code != null) _openProfile(code);
+                if (code != null && code.startsWith('$_appScheme://')) _openProfile(code);
               },
             ),
           ),
@@ -73,7 +69,7 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
                 Expanded(
                   child: TextField(
                     controller: _manual,
-                    decoration: const InputDecoration(labelText: 'Invoice QR text or customer ID'),
+                    decoration: const InputDecoration(labelText: 'App QR text or customer ID'),
                   ),
                 ),
                 const SizedBox(width: 10),

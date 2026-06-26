@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'providers/bill_provider.dart';
 import 'providers/customer_provider.dart';
 import 'providers/dashboard_provider.dart';
+import 'providers/product_details_provider.dart';
 import 'providers/product_provider.dart';
 import 'providers/service_record_provider.dart';
 import 'providers/stock_provider.dart';
@@ -20,6 +21,7 @@ void main() {
     MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => DashboardProvider()),
+        ChangeNotifierProvider(create: (_) => ProductDetailsProvider()),
         ChangeNotifierProvider(create: (_) => ProductProvider()),
         ChangeNotifierProvider(create: (_) => StockProvider()),
         ChangeNotifierProvider(create: (_) => BillProvider()),
@@ -54,7 +56,9 @@ class MyApp extends StatelessWidget {
         cardTheme: CardThemeData(
           color: const Color(0xFF1E1E2C),
           elevation: 4,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
         ),
         appBarTheme: const AppBarTheme(
           backgroundColor: Color(0xFF1E1E2C),
@@ -78,7 +82,9 @@ class MyApp extends StatelessWidget {
           style: ElevatedButton.styleFrom(
             backgroundColor: const Color(0xFF6C63FF),
             foregroundColor: Colors.white,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
             padding: const EdgeInsets.symmetric(vertical: 14),
           ),
         ),
@@ -116,12 +122,21 @@ class _MainShellState extends State<MainShell> {
         onTap: (i) => setState(() => _currentIndex = i),
         type: BottomNavigationBarType.fixed,
         items: const [
-          BottomNavigationBarItem(icon: Icon(Icons.dashboard), label: 'Dashboard'),
-          BottomNavigationBarItem(icon: Icon(Icons.inventory_2), label: 'Products'),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.dashboard),
+            label: 'Dashboard',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.inventory_2),
+            label: 'Products',
+          ),
           BottomNavigationBarItem(icon: Icon(Icons.warehouse), label: 'Stock'),
-          BottomNavigationBarItem(icon: Icon(Icons.receipt_long), label: 'Bills'),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.receipt_long),
+            label: 'Bills',
+          ),
           BottomNavigationBarItem(icon: Icon(Icons.people), label: 'Customers'),
-          BottomNavigationBarItem(icon: Icon(Icons.qr_code_scanner), label: 'Scan'),
+          //BottomNavigationBarItem(icon: Icon(Icons.qr_code_scanner), label: 'Scan'),
         ],
       ),
     );

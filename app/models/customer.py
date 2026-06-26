@@ -26,3 +26,10 @@ class Customer(Base):
     bills = relationship("Bill", back_populates="customer", passive_deletes=True)
     warranties = relationship("Warranty", back_populates="customer", cascade="all, delete-orphan")
     service_records = relationship("ServiceRecord", back_populates="customer", cascade="all, delete-orphan")
+    customer_products = relationship("CustomerProduct", back_populates="customer", cascade="all, delete-orphan")
+    qr = relationship(
+        "CustomerQR",
+        back_populates="customer",
+        cascade="all, delete-orphan",
+        uselist=False,
+    )

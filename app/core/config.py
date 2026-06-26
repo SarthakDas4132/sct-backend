@@ -14,12 +14,14 @@ class Settings(BaseSettings):
     database_echo: bool = False
     cors_origins: List[str] = Field(default_factory=lambda: ["*"])
     low_stock_threshold: int = 10
-    company_name: str = "Chinmay Trading Co."
+    company_name: str = "Mahindra Tractors."
     company_address: str = "123 Market Road, Business City"
     company_phone: str = "+91-7248961513"
-    company_email: str = "ck4141@gmail.com"
+    company_email: str = "mahindratractors@gmail.com"
     public_base_url: str = "http://localhost:8000"
     default_warranty_months: int = 12
+    product_image_upload_dir: str = "uploads/products"
+    warranty_document_upload_dir: str = "uploads/warranties"
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 

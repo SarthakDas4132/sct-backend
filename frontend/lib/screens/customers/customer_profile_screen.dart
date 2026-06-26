@@ -7,10 +7,13 @@ import '../billing/bill_detail_screen.dart';
 import '../services/add_service_record_screen.dart';
 import '../services/service_detail_screen.dart';
 import '../warranty/warranty_detail_screen.dart';
+import 'customer_qr_screen.dart';
 
 class CustomerProfileScreen extends StatefulWidget {
   final int customerId;
-  const CustomerProfileScreen({super.key, required this.customerId});
+  final CustomerProfileModel? initialProfile;
+
+  const CustomerProfileScreen({super.key, required this.customerId, this.initialProfile});
 
   @override
   State<CustomerProfileScreen> createState() => _CustomerProfileScreenState();
@@ -20,13 +23,24 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen> {
   @override
   void initState() {
     super.initState();
-    Future.microtask(() => context.read<CustomerProvider>().fetchProfile(widget.customerId));
+    if (widget.initialProfile != null) {
+      Future.microtask(() {
+        final provider = context.read<CustomerProvider>();
+        provider.profile = widget.initialProfile;
+        provider.selectedCustomer = widget.initialProfile!.customer;
+        provider.error = null;
+        provider.isLoading = false;
+        provider.notifyListeners();
+      });
+    } else {
+      Future.microtask(() => context.read<CustomerProvider>().fetchProfile(widget.customerId));
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<CustomerProvider>();
-    final profile = provider.profile;
+    final profile = provider.profile ?? widget.initialProfile;
     final fmt = NumberFormat('#,##0.00');
     final dateFmt = DateFormat('dd MMM yyyy');
 
@@ -34,6 +48,19 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen> {
       appBar: AppBar(
         title: const Text('Customer Profile'),
         actions: [
+          if (profile != null)
+            IconButton(
+              icon: const Icon(Icons.qr_code_2),
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => CustomerQrScreen(
+                    customerId: profile.customer.id,
+                    initialProfile: profile,
+                  ),
+                ),
+              ),
+            ),
           IconButton(
             icon: const Icon(Icons.refresh),
             onPressed: () => context.read<CustomerProvider>().fetchProfile(widget.customerId),
@@ -63,6 +90,65 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen> {
                         children: [
                           _CustomerHeader(customer: profile.customer),
                           const SizedBox(height: 16),
+                          Card(
+                            child: Padding(
+                              padding: const EdgeInsets.all(16),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text('Customer QR', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                                  const SizedBox(height: 12),
+                                  if (profile.qr == null)
+                                    const Text('No QR has been generated yet.')
+                                  else
+                                    Row(
+                                      children: [
+                                        Container(
+                                          width: 88,
+                                          height: 88,
+                                          padding: const EdgeInsets.all(8),
+                                          decoration: BoxDecoration(
+                                            color: Colors.white,
+                                            borderRadius: BorderRadius.circular(12),
+                                          ),
+                                          child: Image.memory(profile.qr!.bytes, fit: BoxFit.contain),
+                                        ),
+                                        const SizedBox(width: 14),
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              Text(profile.qr!.qrCode, style: const TextStyle(fontWeight: FontWeight.w600)),
+                                              const SizedBox(height: 4),
+                                              Text('Permanent QR attached to this customer',
+                                                  style: TextStyle(color: Colors.grey.shade400)),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  const SizedBox(height: 12),
+                                  Align(
+                                    alignment: Alignment.centerLeft,
+                                    child: OutlinedButton.icon(
+                                      onPressed: () => Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (_) => CustomerQrScreen(
+                                            customerId: profile.customer.id,
+                                            initialProfile: profile,
+                                          ),
+                                        ),
+                                      ),
+                                      icon: const Icon(Icons.qr_code),
+                                      label: Text(profile.qr == null ? 'Generate QR' : 'Open QR'),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 16),
                           _SectionTitle(title: 'Purchase History', count: profile.purchasedProducts.length),
                           ...profile.purchasedProducts.map(
                             (p) => Card(
@@ -91,7 +177,7 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen> {
                                 trailing: _StatusPill(label: w.status, active: w.isActive),
                                 onTap: () => Navigator.push(
                                   context,
-                                  MaterialPageRoute(builder: (_) => WarrantyDetailScreen(warranty: w)),
+                                  MaterialPageRoute(builder: (_) => WarrantyDetailScreen(warrantyId: w.id)),
                                 ),
                               ),
                             ),

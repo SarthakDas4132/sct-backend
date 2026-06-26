@@ -1,8 +1,6 @@
 from decimal import Decimal
 from io import BytesIO
-import json
 import logging
-from urllib.parse import quote
 
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
@@ -23,19 +21,13 @@ logger = logging.getLogger(__name__)
 class InvoiceService:
     @staticmethod
     def _build_qr_payload(bill: Bill) -> str:
+        bill_number = str(bill.bill_number)
         if bill.customer_id is None:
-            return json.dumps(
-                {
-                    "customer_id": None,
-                    "bill_id": bill.id,
-                    "bill_number": bill.bill_number,
-                },
-                separators=(",", ":"),
-            )
-
-        base_url = settings.public_base_url.rstrip("/")
-        bill_number = quote(str(bill.bill_number), safe="")
-        return f"{base_url}/customers/{bill.customer_id}/profile?bill_id={bill.id}&bill_number={bill_number}"
+            return f"inventory-billing://invoice?bill_id={bill.id}&bill_number={bill_number}"
+        return (
+            "inventory-billing://customer-profile"
+            f"?customer_id={bill.customer_id}&bill_id={bill.id}&bill_number={bill_number}"
+        )
 
     @staticmethod
     def _draw_qr(canvas, doc, qr_buffer: BytesIO) -> None:
@@ -64,7 +56,7 @@ class InvoiceService:
             mask="auto",
         )
         canvas.setFont("Helvetica", 7)
-        canvas.drawRightString(page_width - doc.rightMargin, y_position - 4 * mm, "Scan for customer profile")
+        canvas.drawRightString(page_width - doc.rightMargin, y_position - 4 * mm, "Scan with Inventory Billing app")
 
     @staticmethod
     def generate_invoice_pdf(bill: Bill) -> BytesIO:

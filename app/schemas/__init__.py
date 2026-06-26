@@ -1,26 +1,74 @@
 """Pydantic schemas."""
 from app.schemas.bill import BillCreate, BillRead
-from app.schemas.customer import CustomerCreate, CustomerProfileRead, CustomerRead, CustomerUpdate
-from app.schemas.product import ProductCreate, ProductRead, ProductUpdate
+from app.schemas.customer import (
+    CustomerCreate,
+    CustomerProfileRead,
+    CustomerQRRead,
+    CustomerQRScanRequest,
+    CustomerRead,
+    CustomerUpdate,
+)
+from app.schemas.product import (
+    ProductCreate,
+    ProductDetailRead,
+    ProductImageRead,
+    ProductQRRead,
+    ProductQRScanRequest,
+    ProductRead,
+    ProductSpecificationCreate,
+    ProductSpecificationRead,
+    ProductUpdate,
+)
 from app.schemas.service_record import ServiceRecordCreate, ServiceRecordRead
 from app.schemas.stock import LowStockResponse, StockAddRequest, StockAddResponse
-from app.schemas.warranty import WarrantyRead, WarrantyStatusRead
+from app.schemas.warranty import (
+    CustomerProductCreate,
+    CustomerProductRead,
+    CustomerProductUpdate,
+    WarrantyClaimCreate,
+    WarrantyClaimRead,
+    WarrantyClaimStatusUpdate,
+    WarrantyDetailRead,
+    WarrantyDocumentRead,
+    WarrantyDocumentUpload,
+    WarrantyExpiryAlertRead,
+    WarrantyRead,
+    WarrantyStatusRead,
+)
 
 __all__ = [
     "BillCreate",
     "BillRead",
     "CustomerCreate",
     "CustomerProfileRead",
+    "CustomerQRRead",
+    "CustomerQRScanRequest",
     "CustomerRead",
     "CustomerUpdate",
     "LowStockResponse",
     "ProductCreate",
+    "ProductDetailRead",
+    "ProductImageRead",
+    "ProductQRRead",
+    "ProductQRScanRequest",
     "ProductRead",
+    "ProductSpecificationCreate",
+    "ProductSpecificationRead",
     "ProductUpdate",
+    "CustomerProductCreate",
+    "CustomerProductRead",
+    "CustomerProductUpdate",
     "ServiceRecordCreate",
     "ServiceRecordRead",
     "StockAddRequest",
     "StockAddResponse",
+    "WarrantyClaimCreate",
+    "WarrantyClaimRead",
+    "WarrantyClaimStatusUpdate",
+    "WarrantyDetailRead",
+    "WarrantyDocumentRead",
+    "WarrantyDocumentUpload",
+    "WarrantyExpiryAlertRead",
     "WarrantyRead",
     "WarrantyStatusRead",
 ]

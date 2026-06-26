@@ -1,5 +1,6 @@
 class WarrantyModel {
   final int id;
+  final String? warrantyNumber;
   final int customerId;
   final int productId;
   final int? billId;
@@ -10,6 +11,7 @@ class WarrantyModel {
 
   WarrantyModel({
     required this.id,
+    this.warrantyNumber,
     required this.customerId,
     required this.productId,
     this.billId,
@@ -21,6 +23,7 @@ class WarrantyModel {
 
   factory WarrantyModel.fromJson(Map<String, dynamic> json) => WarrantyModel(
         id: json['id'],
+        warrantyNumber: json['warranty_number'],
         customerId: json['customer_id'],
         productId: json['product_id'],
         billId: json['bill_id'],

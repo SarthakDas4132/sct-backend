@@ -25,21 +25,23 @@ class ProductProvider extends ChangeNotifier {
     }
   }
 
-  Future<bool> createProduct(Map<String, dynamic> payload) async {
+  Future<ProductModel?> createProduct(Map<String, dynamic> payload) async {
     try {
+      error = null;
       final product = await _service.createProduct(payload);
       products.add(product);
       notifyListeners();
-      return true;
+      return product;
     } catch (e) {
       error = e.toString();
       notifyListeners();
-      return false;
+      return null;
     }
   }
 
   Future<bool> updateProduct(int id, Map<String, dynamic> payload) async {
     try {
+      error = null;
       final updated = await _service.updateProduct(id, payload);
       final index = products.indexWhere((p) => p.id == id);
       if (index != -1) products[index] = updated;
@@ -54,8 +56,24 @@ class ProductProvider extends ChangeNotifier {
 
   Future<bool> deleteProduct(int id) async {
     try {
+      error = null;
       await _service.deleteProduct(id);
       products.removeWhere((p) => p.id == id);
+      notifyListeners();
+      return true;
+    } catch (e) {
+      error = e.toString();
+      notifyListeners();
+      return false;
+    }
+  }
+
+  Future<bool> toggleProductStatus(int id, bool isActive) async {
+    try {
+      error = null;
+      final updated = await _service.updateProduct(id, {'is_active': isActive});
+      final index = products.indexWhere((p) => p.id == id);
+      if (index != -1) products[index] = updated;
       notifyListeners();
       return true;
     } catch (e) {

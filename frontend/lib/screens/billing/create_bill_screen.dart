@@ -15,7 +15,9 @@ class _BillItem {
 }
 
 class CreateBillScreen extends StatefulWidget {
-  const CreateBillScreen({super.key});
+  final ProductModel? initialProduct;
+
+  const CreateBillScreen({super.key, this.initialProduct});
 
   @override
   State<CreateBillScreen> createState() => _CreateBillScreenState();
@@ -33,6 +35,9 @@ class _CreateBillScreenState extends State<CreateBillScreen> {
       context.read<ProductProvider>().fetchProducts();
       context.read<CustomerProvider>().fetchCustomers();
     });
+    if (widget.initialProduct != null) {
+      _items[0].product = widget.initialProduct;
+    }
   }
 
   double get _total => _items.fold(0, (sum, item) {
@@ -128,6 +133,7 @@ class _CreateBillScreenState extends State<CreateBillScreen> {
                   ..._items.asMap().entries.map((entry) {
                     final i = entry.key;
                     final item = entry.value;
+                    final selectedProduct = _resolveProduct(products, item.product);
                     return Card(
                       margin: const EdgeInsets.only(bottom: 10),
                       child: Padding(
@@ -137,7 +143,7 @@ class _CreateBillScreenState extends State<CreateBillScreen> {
                             Expanded(
                               flex: 3,
                               child: DropdownButtonFormField<ProductModel>(
-                                value: item.product,
+                                value: selectedProduct,
                                 decoration: const InputDecoration(labelText: 'Product'),
                                 dropdownColor: const Color(0xFF2A2A3C),
                                 isExpanded: true,
@@ -202,5 +208,13 @@ class _CreateBillScreenState extends State<CreateBillScreen> {
         ],
       ),
     );
+  }
+
+  ProductModel? _resolveProduct(List<ProductModel> products, ProductModel? selected) {
+    if (selected == null) return null;
+    for (final product in products) {
+      if (product.id == selected.id) return product;
+    }
+    return null;
   }
 }

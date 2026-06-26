@@ -39,4 +39,10 @@ class ProductModel {
         'selling_price': sellingPrice,
         'is_active': isActive,
       };
+
+  @override
+  bool operator ==(Object other) => identical(this, other) || (other is ProductModel && other.id == id);
+
+  @override
+  int get hashCode => id.hashCode;
 }

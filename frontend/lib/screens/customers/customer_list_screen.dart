@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../models/customer_model.dart';
 import '../../providers/customer_provider.dart';
-import '../qr/qr_scanner_screen.dart';
 import 'add_customer_screen.dart';
 import 'customer_detail_screen.dart';
 import 'customer_profile_screen.dart';
+import 'customer_qr_screen.dart';
+import 'customer_qr_scanner_screen.dart';
 import 'edit_customer_screen.dart';
 
 class CustomerListScreen extends StatefulWidget {
@@ -32,7 +33,10 @@ class _CustomerListScreenState extends State<CustomerListScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.qr_code_scanner),
-            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const QrScannerScreen())),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const CustomerQrScannerScreen()),
+            ),
           ),
           IconButton(
             icon: const Icon(Icons.refresh),
@@ -100,6 +104,13 @@ class _CustomerTile extends StatelessWidget {
               onPressed: () => Navigator.push(
                 context,
                 MaterialPageRoute(builder: (_) => CustomerProfileScreen(customerId: customer.id)),
+              ),
+            ),
+            IconButton(
+              icon: const Icon(Icons.qr_code, size: 20),
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => CustomerQrScreen(customerId: customer.id)),
               ),
             ),
             IconButton(

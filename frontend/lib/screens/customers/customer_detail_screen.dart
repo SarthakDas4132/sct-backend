@@ -4,6 +4,7 @@ import '../services/add_service_record_screen.dart';
 import '../services/service_history_screen.dart';
 import '../warranty/warranty_list_screen.dart';
 import 'customer_profile_screen.dart';
+import 'customer_qr_screen.dart';
 import 'edit_customer_screen.dart';
 
 class CustomerDetailScreen extends StatelessWidget {
@@ -55,6 +56,15 @@ class CustomerDetailScreen extends StatelessWidget {
             onTap: () => Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => CustomerProfileScreen(customerId: customer.id)),
+            ),
+          ),
+          _ActionTile(
+            icon: Icons.qr_code,
+            title: 'Customer QR',
+            subtitle: 'View, share and regenerate QR',
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => CustomerQrScreen(customerId: customer.id)),
             ),
           ),
           _ActionTile(

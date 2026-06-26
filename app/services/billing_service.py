@@ -12,6 +12,7 @@ from app.models.bill_item import BillItem
 from app.models.customer import Customer
 from app.models.product import Product
 from app.schemas.bill import BillCreate
+from app.services.warranty_service import WarrantyService
 
 
 class BillingService:
@@ -39,6 +40,7 @@ class BillingService:
             product = db.execute(
                 select(Product)
                 .where(Product.id == product_id)
+                .where(Product.is_deleted.is_(False))
                 .where(Product.is_active.is_(True))
             ).scalar_one_or_none()
             if product is None:
@@ -77,6 +79,7 @@ class BillingService:
             ))
 
         bill.total_amount = total_amount.quantize(Decimal("0.01"))
+        WarrantyService.create_sale_coverage(db, bill, products)
         db.commit()
         db.refresh(bill)
         return BillingService.get_bill(db, bill.id)

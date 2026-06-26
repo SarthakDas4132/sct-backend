@@ -1,10 +1,18 @@
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Body, Depends, Query, status
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.schemas.customer import CustomerCreate, CustomerProfileRead, CustomerRead, CustomerUpdate
+from app.schemas.customer import (
+    CustomerCreate,
+    CustomerProfileRead,
+    CustomerQRRead,
+    CustomerQRScanRequest,
+    CustomerRead,
+    CustomerUpdate,
+)
 from app.schemas.warranty import WarrantyRead
 from app.services.customer_service import CustomerService
+from app.services.customer_qr_service import CustomerQRService
 from app.services.warranty_service import WarrantyService
 
 
@@ -24,6 +32,31 @@ def list_customers(db: Session = Depends(get_db)) -> list[CustomerRead]:
 @router.get("/search", response_model=list[CustomerRead])
 def search_customers(mobile: str = Query(min_length=2), db: Session = Depends(get_db)) -> list[CustomerRead]:
     return CustomerService.search_by_mobile(db, mobile)
+
+
+@router.post("/{customer_id}/generate-qr", response_model=CustomerQRRead)
+def generate_customer_qr(
+    customer_id: int,
+    payload: dict[str, object] | None = Body(default=None),
+    db: Session = Depends(get_db),
+) -> CustomerQRRead:
+    del payload
+    return CustomerQRService.serialize_customer_qr(CustomerQRService.generate_customer_qr(db, customer_id))
+
+
+@router.get("/{customer_id}/qr", response_model=CustomerQRRead)
+def get_customer_qr(customer_id: int, db: Session = Depends(get_db)) -> CustomerQRRead:
+    return CustomerQRService.serialize_customer_qr(CustomerQRService.get_customer_qr(db, customer_id))
+
+
+@router.post("/scan-qr", response_model=CustomerProfileRead)
+def scan_customer_qr(payload: CustomerQRScanRequest, db: Session = Depends(get_db)) -> CustomerProfileRead:
+    return CustomerQRService.scan_customer_qr(db, payload.qr_value)
+
+
+@router.get("/by-qr/{qr_code}", response_model=CustomerProfileRead)
+def get_customer_by_qr(qr_code: str, db: Session = Depends(get_db)) -> CustomerProfileRead:
+    return CustomerQRService.get_customer_by_qr_code(db, qr_code)
 
 
 @router.get("/{customer_id}", response_model=CustomerRead)

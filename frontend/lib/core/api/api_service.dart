@@ -35,12 +35,57 @@ class ApiService {
     return _handleResponse(res);
   }
 
+  Future<dynamic> patch(String endpoint, Map<String, dynamic> body) async {
+    final res = await _client.patch(
+      Uri.parse('${ApiConstants.baseUrl}$endpoint'),
+      headers: _headers,
+      body: jsonEncode(body),
+    );
+    return _handleResponse(res);
+  }
+
   Future<dynamic> delete(String endpoint) async {
     final res = await _client.delete(
       Uri.parse('${ApiConstants.baseUrl}$endpoint'),
       headers: _headers,
     );
     return _handleResponse(res);
+  }
+
+  Future<dynamic> postMultipart(
+    String endpoint, {
+    Map<String, String> fields = const {},
+    List<http.MultipartFile> files = const [],
+  }) async {
+    final request = http.MultipartRequest(
+      'POST',
+      Uri.parse('${ApiConstants.baseUrl}$endpoint'),
+    );
+    request.headers.addAll({'Accept': 'application/json'});
+    request.fields.addAll(fields);
+    request.files.addAll(files);
+
+    final streamed = await _client.send(request);
+    final response = await http.Response.fromStream(streamed);
+    return _handleResponse(response);
+  }
+
+  Future<dynamic> patchMultipart(
+    String endpoint, {
+    Map<String, String> fields = const {},
+    List<http.MultipartFile> files = const [],
+  }) async {
+    final request = http.MultipartRequest(
+      'PATCH',
+      Uri.parse('${ApiConstants.baseUrl}$endpoint'),
+    );
+    request.headers.addAll({'Accept': 'application/json'});
+    request.fields.addAll(fields);
+    request.files.addAll(files);
+
+    final streamed = await _client.send(request);
+    final response = await http.Response.fromStream(streamed);
+    return _handleResponse(response);
   }
 
   /// Downloads PDF bytes — used for invoice download
