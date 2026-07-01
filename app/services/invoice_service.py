@@ -96,6 +96,34 @@ class InvoiceService:
                 story.append(Paragraph("Customer", styles["Heading2"]))
                 story.append(Paragraph(f"Name: {bill.customer_name}", styles["Normal"]))
 
+            story.append(Spacer(1, 6))
+            story.append(Paragraph("Payment Details", styles["Heading2"]))
+            story.append(Paragraph(f"Method: {bill.payment_method}", styles["Normal"]))
+            story.append(Paragraph(f"Status: {bill.payment_status}", styles["Normal"]))
+            if bill.payment_reference:
+                story.append(Paragraph(f"Reference: {bill.payment_reference}", styles["Normal"]))
+            if bill.finance_reference:
+                story.append(Paragraph(f"Finance Reference: {bill.finance_reference}", styles["Normal"]))
+            if bill.finance_company_name:
+                story.append(Paragraph(f"Finance Company: {bill.finance_company_name}", styles["Normal"]))
+            if Decimal(str(bill.advance_payment or 0)) > 0:
+                story.append(Paragraph(f"Advance Payment: Rs. {Decimal(str(bill.advance_payment)):.2f}", styles["Normal"]))
+            if Decimal(str(bill.down_payment or 0)) > 0:
+                story.append(Paragraph(f"Down Payment: Rs. {Decimal(str(bill.down_payment)):.2f}", styles["Normal"]))
+            if Decimal(str(bill.loan_amount or 0)) > 0:
+                story.append(Paragraph(f"Loan Amount: Rs. {Decimal(str(bill.loan_amount)):.2f}", styles["Normal"]))
+            if Decimal(str(bill.paid_amount or 0)) > 0:
+                story.append(Paragraph(f"Received Now: Rs. {Decimal(str(bill.paid_amount)):.2f}", styles["Normal"]))
+            if Decimal(str(bill.balance_amount or 0)) > 0:
+                story.append(Paragraph(f"Balance: Rs. {Decimal(str(bill.balance_amount)):.2f}", styles["Normal"]))
+            if bill.emi_detail is not None:
+                story.append(
+                    Paragraph(
+                        f"EMI: {bill.emi_detail.tenure_months} months x Rs. {Decimal(str(bill.emi_detail.emi_amount)):.2f}",
+                        styles["Normal"],
+                    )
+                )
+
             story.append(Spacer(1, 12))
 
             table_data = [["Product", "Qty", "Rate (Rs.)", "Amount (Rs.)"]]

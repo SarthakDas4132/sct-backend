@@ -26,6 +26,9 @@ class Warranty(Base):
     product_id: Mapped[int] = mapped_column(
         ForeignKey("products.id", ondelete="RESTRICT"), nullable=False, index=True
     )
+    customer_product_id: Mapped[int | None] = mapped_column(
+        ForeignKey("customer_products.id", ondelete="SET NULL"), nullable=True, index=True
+    )
     bill_id: Mapped[int | None] = mapped_column(
         ForeignKey("bills.id", ondelete="SET NULL"), nullable=True, index=True
     )
@@ -39,6 +42,7 @@ class Warranty(Base):
     customer = relationship("Customer", back_populates="warranties")
     product = relationship("Product", back_populates="warranties")
     bill = relationship("Bill", back_populates="warranties")
+    customer_product = relationship("CustomerProduct", back_populates="warranties")
     claims = relationship(
         "WarrantyClaim",
         back_populates="warranty",
@@ -75,6 +79,9 @@ class WarrantyClaim(Base):
     product_id: Mapped[int] = mapped_column(
         ForeignKey("products.id", ondelete="RESTRICT"), nullable=False
     )
+    service_record_id: Mapped[int | None] = mapped_column(
+        ForeignKey("service_records.id", ondelete="SET NULL"), nullable=True
+    )
     claim_date: Mapped[date] = mapped_column(Date, nullable=False, default=date.today)
     issue_description: Mapped[str] = mapped_column(Text, nullable=False)
     status: Mapped[str] = mapped_column(String(20), nullable=False, default="Pending", server_default="Pending")
@@ -86,6 +93,11 @@ class WarrantyClaim(Base):
     warranty = relationship("Warranty", back_populates="claims")
     customer = relationship("Customer")
     product = relationship("Product")
+    service_record = relationship(
+        "ServiceRecord",
+        back_populates="warranty_claims",
+        foreign_keys=[service_record_id],
+    )
 
 
 class WarrantyDocument(Base):
@@ -123,6 +135,9 @@ class CustomerProduct(Base):
     bill_id: Mapped[int | None] = mapped_column(
         ForeignKey("bills.id", ondelete="SET NULL"), nullable=True
     )
+    bill_item_id: Mapped[int | None] = mapped_column(
+        ForeignKey("bill_items.id", ondelete="SET NULL"), nullable=True, index=True
+    )
     serial_number: Mapped[str | None] = mapped_column(String(100), nullable=True, index=True)
     engine_number: Mapped[str | None] = mapped_column(String(100), nullable=True, index=True)
     chassis_number: Mapped[str | None] = mapped_column(String(100), nullable=True, index=True)
@@ -131,3 +146,6 @@ class CustomerProduct(Base):
     customer = relationship("Customer", back_populates="customer_products")
     product = relationship("Product", back_populates="customer_products")
     bill = relationship("Bill", back_populates="customer_products")
+    bill_item = relationship("BillItem", back_populates="customer_products")
+    warranties = relationship("Warranty", back_populates="customer_product")
+    service_schedules = relationship("ServiceSchedule", back_populates="customer_product")

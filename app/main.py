@@ -20,15 +20,17 @@ from app.core.schema_sync import (
     sync_legacy_product_schema,
     sync_legacy_warranty_schema,
 )
-from app.models import bill, bill_item, customer, customer_qr, product, service_record, warranty  # noqa: F401
+from app.models import accessory, bill, bill_item, customer, customer_qr, inventory, product, quotation, quotation_item, service_record, warehouse, warranty  # noqa: F401
 from app.routers.bills import router as bills_router
 from app.routers.customer_services import router as customer_services_router
 from app.routers.customers import router as customers_router
 from app.routers.dashboard import router as dashboard_router
 from app.routers.products import router as products_router
+from app.routers.quotations import router as quotations_router
 from app.routers.warranties import router as warranties_router
 from app.routers.services import router as services_router
 from app.routers.stock import router as stock_router
+from app.routers.warehouses import router as warehouses_router
 
 Base.metadata.create_all(bind=engine)
 sync_legacy_product_schema(engine)
@@ -95,7 +97,9 @@ def root() -> dict[str, str]:
 
 app.include_router(products_router)
 app.include_router(stock_router)
+app.include_router(warehouses_router)
 app.include_router(bills_router)
+app.include_router(quotations_router)
 app.include_router(customers_router)
 app.include_router(customer_services_router)
 app.include_router(services_router)

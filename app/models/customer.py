@@ -24,9 +24,12 @@ class Customer(Base):
 
     # passive_deletes=True — let DB handle SET NULL on bills, don't cascade in ORM
     bills = relationship("Bill", back_populates="customer", passive_deletes=True)
+    quotations = relationship("Quotation", back_populates="customer", passive_deletes=True)
     warranties = relationship("Warranty", back_populates="customer", cascade="all, delete-orphan")
     service_records = relationship("ServiceRecord", back_populates="customer", cascade="all, delete-orphan")
     customer_products = relationship("CustomerProduct", back_populates="customer", cascade="all, delete-orphan")
+    service_schedules = relationship("ServiceSchedule", back_populates="customer", cascade="all, delete-orphan")
+    inventory_reservations = relationship("InventoryReservation", back_populates="customer", cascade="all, delete-orphan")
     qr = relationship(
         "CustomerQR",
         back_populates="customer",

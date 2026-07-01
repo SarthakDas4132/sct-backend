@@ -11,6 +11,7 @@ class WarrantyRead(ORMBaseModel):
     warranty_number: str | None
     customer_id: int
     product_id: int
+    customer_product_id: int | None
     bill_id: int | None
     purchase_date: date
     expiry_date: date
@@ -42,6 +43,7 @@ class WarrantyClaimRead(ORMBaseModel):
     warranty_id: int
     customer_id: int
     product_id: int
+    service_record_id: int | None
     claim_date: date
     issue_description: str
     status: str
@@ -86,6 +88,7 @@ class CustomerProductRead(ORMBaseModel):
     customer_id: int
     product_id: int
     bill_id: int | None
+    bill_item_id: int | None
     serial_number: str | None
     engine_number: str | None
     chassis_number: str | None
@@ -96,6 +99,7 @@ class CustomerProductCreate(ORMBaseModel):
     customer_id: int = Field(gt=0)
     product_id: int = Field(gt=0)
     bill_id: int | None = Field(default=None, gt=0)
+    bill_item_id: int | None = Field(default=None, gt=0)
     serial_number: str | None = Field(default=None, max_length=100)
     engine_number: str | None = Field(default=None, max_length=100)
     chassis_number: str | None = Field(default=None, max_length=100)
@@ -108,6 +112,7 @@ class CustomerProductCreate(ORMBaseModel):
 
 
 class CustomerProductUpdate(ORMBaseModel):
+    bill_item_id: int | None = Field(default=None, gt=0)
     serial_number: str | None = Field(default=None, max_length=100)
     engine_number: str | None = Field(default=None, max_length=100)
     chassis_number: str | None = Field(default=None, max_length=100)

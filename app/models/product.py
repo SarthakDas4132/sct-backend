@@ -37,9 +37,15 @@ class Product(Base):
     )
 
     bill_items = relationship("BillItem", back_populates="product")
+    quotation_items = relationship("QuotationItem", back_populates="product")
     warranties = relationship("Warranty", back_populates="product")
     service_records = relationship("ServiceRecord", back_populates="product")
     customer_products = relationship("CustomerProduct", back_populates="product")
+    service_schedules = relationship("ServiceSchedule", back_populates="product")
+    product_location = relationship("ProductLocation", back_populates="product", uselist=False, cascade="all, delete-orphan")
+    inventory_movements = relationship("InventoryMovement", back_populates="product", cascade="all, delete-orphan")
+    stock_transfers = relationship("StockTransfer", back_populates="product", cascade="all, delete-orphan")
+    inventory_reservations = relationship("InventoryReservation", back_populates="product", cascade="all, delete-orphan")
     qr = relationship(
         "ProductQR",
         back_populates="product",

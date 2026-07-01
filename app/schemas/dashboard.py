@@ -13,4 +13,7 @@ class DashboardSummary(ORMBaseModel):
     todays_sales: Decimal
     low_stock_products: int
     active_warranties: int
+    pending_payment_bills: int
+    financed_bills: int
+    scheduled_services: int
     warranty_expiry_alerts: list[WarrantyExpiryAlertRead] = Field(default_factory=list)

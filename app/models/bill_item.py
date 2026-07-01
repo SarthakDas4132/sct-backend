@@ -24,3 +24,4 @@ class BillItem(Base):
 
     bill = relationship("Bill", back_populates="items")
     product = relationship("Product", back_populates="bill_items")
+    customer_products = relationship("CustomerProduct", back_populates="bill_item")

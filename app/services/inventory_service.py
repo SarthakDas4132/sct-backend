@@ -1,4 +1,5 @@
 import shutil
+from datetime import datetime
 from pathlib import Path
 from uuid import uuid4
 
@@ -9,8 +10,11 @@ from sqlalchemy.orm import Session, selectinload
 from app.core.config import settings
 from app.core.exceptions import NotFoundError, ValidationError
 from app.models.customer import Customer
+from app.models.inventory import InventoryReservation, StockTransfer
 from app.models.product import Product, ProductImage, ProductSpecification
+from app.models.quotation import Quotation
 from app.models.warranty import Warranty
+from app.schemas.inventory import InventoryReservationCreate, StockTransferCreate
 from app.schemas.product import ProductCreate, ProductSpecificationCreate, ProductUpdate
 from app.schemas.stock import StockAddRequest
 from app.services.product_qr_service import ProductQRService
@@ -239,6 +243,59 @@ class InventoryService:
         return product
 
     @staticmethod
+    def create_stock_transfer(db: Session, payload: StockTransferCreate) -> StockTransfer:
+        product = InventoryService.get_product(db, payload.product_id)
+        if payload.quantity <= 0:
+            raise ValidationError("Quantity must be greater than zero.")
+        transfer = StockTransfer(
+            product_id=payload.product_id,
+            from_warehouse_id=payload.from_warehouse_id,
+            to_warehouse_id=payload.to_warehouse_id,
+            quantity=payload.quantity,
+            transfer_type=payload.transfer_type,
+            notes=payload.notes,
+            status="Pending",
+        )
+        db.add(transfer)
+        db.commit()
+        db.refresh(transfer)
+        return transfer
+
+    @staticmethod
+    def list_stock_transfers(db: Session) -> list[StockTransfer]:
+        return list(db.execute(select(StockTransfer).order_by(StockTransfer.created_at.desc())).scalars().all())
+
+    @staticmethod
+    def reserve_product(db: Session, payload: InventoryReservationCreate) -> InventoryReservation:
+        product = InventoryService.get_product(db, payload.product_id)
+        if product is None:
+            raise NotFoundError("Product not found.")
+        customer = db.get(Customer, payload.customer_id) if payload.customer_id else None
+        quotation = db.get(Quotation, payload.quotation_id) if payload.quotation_id else None
+        if payload.customer_id and customer is None:
+            raise NotFoundError("Customer not found.")
+        if payload.quotation_id and quotation is None:
+            raise NotFoundError("Quotation not found.")
+        reservation = InventoryReservation(
+            reservation_number=f"RES-{datetime.utcnow().timestamp():.0f}",
+            customer_id=payload.customer_id,
+            product_id=payload.product_id,
+            quotation_id=payload.quotation_id,
+            reserved_by=payload.reserved_by or (customer.name if customer else "System"),
+            reserved_at=datetime.utcnow(),
+            expiry_time=payload.expiry_time,
+            status=payload.status,
+        )
+        db.add(reservation)
+        db.commit()
+        db.refresh(reservation)
+        return reservation
+
+    @staticmethod
+    def list_reservations(db: Session) -> list[InventoryReservation]:
+        return list(db.execute(select(InventoryReservation).order_by(InventoryReservation.reserved_at.desc())).scalars().all())
+
+    @staticmethod
     def get_low_stock_products(db: Session) -> list[Product]:
         return list(
             db.execute(
@@ -260,6 +317,7 @@ class InventoryService:
         from sqlalchemy import and_, func
 
         from app.models.bill import Bill
+        from app.models.service_record import ServiceSchedule
         from app.services.warranty_service import WarrantyService
 
         total_customers = db.execute(select(func.count(Customer.id))).scalar_one()
@@ -290,6 +348,15 @@ class InventoryService:
         active_warranties = db.execute(
             select(func.count(Warranty.id)).where(Warranty.status.in_(["active", "Active"]))
         ).scalar_one()
+        pending_payment_bills = db.execute(
+            select(func.count(Bill.id)).where(Bill.payment_status.in_(["Pending", "Partially Paid"]))
+        ).scalar_one()
+        financed_bills = db.execute(
+            select(func.count(Bill.id)).where(Bill.payment_status == "Financed")
+        ).scalar_one()
+        scheduled_services = db.execute(
+            select(func.count(ServiceSchedule.id)).where(ServiceSchedule.status == "Scheduled")
+        ).scalar_one()
         warranty_expiry_alerts = WarrantyService.list_expiring_warranties(db, days=30)
 
         return {
@@ -299,5 +366,8 @@ class InventoryService:
             "todays_sales": Decimal(str(todays_sales or 0)).quantize(Decimal("0.01")),
             "low_stock_products": int(low_stock_count or 0),
             "active_warranties": int(active_warranties or 0),
+            "pending_payment_bills": int(pending_payment_bills or 0),
+            "financed_bills": int(financed_bills or 0),
+            "scheduled_services": int(scheduled_services or 0),
             "warranty_expiry_alerts": warranty_expiry_alerts,
         }

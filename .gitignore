@@ -3,4 +3,5 @@ __pycache__/
 *.pyc
 *.pyc.*
 .env
-alembic/versions/
+alembic/versions/*
+!alembic/versions/20260630_0006_quotation_module.py

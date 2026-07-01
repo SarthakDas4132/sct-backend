@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session, selectinload
 from app.core.config import settings
 from app.core.exceptions import NotFoundError, ValidationError
 from app.models.bill import Bill
+from app.models.bill_item import BillItem
 from app.models.customer import Customer
 from app.models.product import Product
 from app.models.service_record import ServiceRecord
@@ -115,41 +116,59 @@ class WarrantyService:
         return warranties
 
     @staticmethod
-    def create_sale_coverage(db: Session, bill: Bill, products_by_id: dict[int, Product]) -> list[Warranty]:
+    def create_sale_coverage(
+        db: Session,
+        bill: Bill,
+        products_by_id: dict[int, Product],
+        bill_item_units: list[tuple[BillItem, list]],
+    ) -> list[Warranty]:
         created_warranties: list[Warranty] = []
         bill_date = bill.created_at.date() if isinstance(bill.created_at, datetime) else date.today()
+        from app.services.service_record_service import ServiceRecordService
 
-        for bill_item in bill.items:
+        for bill_item, unit_details in bill_item_units:
             product = products_by_id.get(bill_item.product_id)
-            if product is None or not WarrantyService._is_warranty_eligible(product):
+            if product is None:
                 continue
 
-            warranty_months = WarrantyService._parse_warranty_months(product)
-            expiry_date = WarrantyService._add_months(bill_date, warranty_months)
             for _ in range(max(int(bill_item.quantity), 1)):
-                warranty = Warranty(
-                    warranty_number=WarrantyService._build_warranty_number(db, bill_date),
+                unit_detail = unit_details.pop(0) if unit_details else None
+                customer_product = CustomerProduct(
                     customer_id=bill.customer_id,
                     product_id=product.id,
                     bill_id=bill.id,
+                    bill_item_id=bill_item.id,
+                    serial_number=getattr(unit_detail, "serial_number", None),
+                    engine_number=getattr(unit_detail, "engine_number", None),
+                    chassis_number=getattr(unit_detail, "chassis_number", None),
                     purchase_date=bill_date,
-                    expiry_date=expiry_date,
-                    status="Active",
                 )
-                db.add(warranty)
+                db.add(customer_product)
                 db.flush()
-                db.add(
-                    CustomerProduct(
+
+                warranty = None
+                if WarrantyService._is_warranty_eligible(product):
+                    warranty_months = WarrantyService._parse_warranty_months(product)
+                    expiry_date = WarrantyService._add_months(bill_date, warranty_months)
+                    warranty = Warranty(
+                        warranty_number=WarrantyService._build_warranty_number(db, bill_date),
                         customer_id=bill.customer_id,
                         product_id=product.id,
+                        customer_product_id=customer_product.id,
                         bill_id=bill.id,
-                        serial_number=None,
-                        engine_number=None,
-                        chassis_number=None,
                         purchase_date=bill_date,
+                        expiry_date=expiry_date,
+                        status="Active",
                     )
+                    db.add(warranty)
+                    db.flush()
+                    created_warranties.append(warranty)
+
+                ServiceRecordService.create_service_schedules_for_sale(
+                    db,
+                    customer_product=customer_product,
+                    warranty=warranty,
                 )
-                created_warranties.append(warranty)
 
         return created_warranties
 
@@ -202,11 +221,7 @@ class WarrantyService:
             .all()
         )
         customer_product = db.execute(
-            select(CustomerProduct)
-            .where(CustomerProduct.customer_id == warranty.customer_id)
-            .where(CustomerProduct.product_id == warranty.product_id)
-            .where(CustomerProduct.bill_id == warranty.bill_id)
-            .order_by(CustomerProduct.purchase_date.desc(), CustomerProduct.id.desc())
+            select(CustomerProduct).where(CustomerProduct.id == warranty.customer_product_id)
         ).scalar_one_or_none()
 
         db.commit()
@@ -367,6 +382,8 @@ class WarrantyService:
             raise NotFoundError("Product not found.")
         if payload.bill_id is not None and db.get(Bill, payload.bill_id) is None:
             raise NotFoundError("Bill not found.")
+        if payload.bill_item_id is not None and db.get(BillItem, payload.bill_item_id) is None:
+            raise NotFoundError("Bill item not found.")
 
         customer_product = CustomerProduct(**payload.model_dump())
         db.add(customer_product)
