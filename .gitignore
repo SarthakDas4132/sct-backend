@@ -1,0 +1,10 @@
+venv/
+.venv/
+__pycache__/
+*.pyc
+*.pyc.*
+.env
+procurement.db
+scratch/
+.pytest_cache/
+.tempmediaStorage/
