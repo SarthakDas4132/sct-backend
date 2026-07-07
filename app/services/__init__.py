@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 from app.services.billing_service import BillingService
 from app.services.customer_service import CustomerService
 from app.services.customer_qr_service import CustomerQRService
@@ -11,3 +12,6 @@ __all__ = [
     "BillingService", "CustomerQRService", "CustomerService", "InventoryService",
     "InvoiceService", "ProductQRService", "ServiceRecordService", "WarrantyService",
 ]
+=======
+# Services package init
+>>>>>>> 8e92e3e1a77976101eee7ce21bf024e3038a07ea

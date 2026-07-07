@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 from app.models.accessory import Accessory, AccessoryCategory, AccessoryLocation
 from app.models.audit_log import AuditLog
 from app.models.customer import Customer
@@ -51,3 +52,12 @@ __all__ = [
     "ServiceRecord",
     "ServiceSchedule",
 ]
+=======
+# Models package init
+from app.models.base import Base
+from app.models.user import User
+from app.models.supplier import Supplier
+from app.models.item import ItemMaster
+from app.models.procurement import Procurement, ProcurementItem
+from app.models.barcode import Barcode
+>>>>>>> 8e92e3e1a77976101eee7ce21bf024e3038a07ea
