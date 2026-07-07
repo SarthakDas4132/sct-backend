@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 """Pydantic schemas."""
 from app.schemas.bill import (
     BillCreate,
@@ -57,31 +56,11 @@ from app.schemas.warranty import (
     WarrantyRead,
     WarrantyStatusRead,
 )
-from app.schemas.notification import (
-    NotificationBase,
-    NotificationCreate,
-    NotificationUpdate,
-    NotificationResponse,
-    NotificationListResponse,
-)
-from app.schemas.audit_log import (
-    AuditLogBase,
-    AuditLogCreate,
-    AuditLogResponse,
-    AuditLogListResponse,
-)
-
+from app.schemas.audit_log import AuditLogRead
+from app.schemas.notification import NotificationCreate, NotificationRead
 
 __all__ = [
-    "NotificationBase",
-    "NotificationCreate",
-    "NotificationUpdate",
-    "NotificationResponse",
-    "NotificationListResponse",
-    "AuditLogBase",
-    "AuditLogCreate",
-    "AuditLogResponse",
-    "AuditLogListResponse",
+    "AuditLogRead",
     "BillCreate",
     "BillCreateResponse",
     "BillEMIDetailCreate",
@@ -96,6 +75,8 @@ __all__ = [
     "CustomerRead",
     "CustomerUpdate",
     "LowStockResponse",
+    "NotificationCreate",
+    "NotificationRead",
     "ProductCreate",
     "ProductDetailRead",
     "ProductImageRead",
@@ -134,6 +115,3 @@ __all__ = [
     "WarrantyRead",
     "WarrantyStatusRead",
 ]
-=======
-# Schemas package init
->>>>>>> 8e92e3e1a77976101eee7ce21bf024e3038a07ea

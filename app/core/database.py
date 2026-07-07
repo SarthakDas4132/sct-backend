@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 from collections.abc import Generator
 import contextvars
 from datetime import date, datetime
@@ -91,29 +90,22 @@ MODULE_NAME_MAPPING = {
     "ProductSpecification": "Products",
     "ProductQR": "Products",
     "Accessory": "Products",
-    
     "Customer": "Customers",
     "CustomerQR": "Customers",
-    
     "Warehouse": "Warehouse",
     "InventoryMovement": "Inventory",
     "StockTransfer": "Inventory",
     "InventoryReservation": "Inventory",
-    
     "Bill": "Billing",
     "BillItem": "Billing",
-    
     "Quotation": "Quotation",
     "QuotationItem": "Quotation",
-    
     "ServiceRecord": "Service",
     "ServiceSchedule": "Service",
-    
     "Warranty": "Warranty",
     "CustomerProduct": "Warranty",
     "WarrantyClaim": "Warranty",
     "WarrantyDocument": "Warranty",
-    
     "User": "Users",
 }
 
@@ -130,20 +122,18 @@ def receive_before_flush(session: Session, flush_context: Any, instances: Any) -
         "endpoint": "internal",
     }
 
-    # Import models locally to avoid circular dependency
     from app.models.notification import Notification
 
     pending_logs = []
     notifications_to_add = []
 
-    # 1. Process inserts (session.new)
     for obj in session.new:
         if obj.__class__.__name__ == "AuditLog":
             continue
         entity_name = obj.__class__.__name__
         if entity_name in {"Notification", "NotificationHistory"}:
             continue
-            
+
         pending_logs.append({
             "obj": obj,
             "customer_id": ctx.get("customer_id") or getattr(obj, "customer_id", None),
@@ -155,14 +145,12 @@ def receive_before_flush(session: Session, flush_context: Any, instances: Any) -
             "ip_address": ctx.get("ip_address"),
             "status_code": 200,
             "old_value": None,
-            "new_value": None,  # Computed late in after_flush to capture defaults & ids
+            "new_value": None,
         })
 
-        # Check for automatic notifications
         if entity_name == "Customer":
             notifications_to_add.append(
                 Notification(
-                    customer=obj,
                     title="New Customer Registration",
                     message="A new customer was registered.",
                     module_name="Customers",
@@ -192,7 +180,6 @@ def receive_before_flush(session: Session, flush_context: Any, instances: Any) -
                 )
             )
 
-    # 2. Process updates (session.dirty)
     for obj in session.dirty:
         if obj.__class__.__name__ == "AuditLog":
             continue
@@ -201,16 +188,14 @@ def receive_before_flush(session: Session, flush_context: Any, instances: Any) -
             continue
 
         ins = inspect(obj)
-        has_changes = False
-        for col in ins.mapper.column_attrs:
-            if ins.attrs[col.key].history.has_changes():
-                has_changes = True
-                break
+        has_changes = any(
+            ins.attrs[col.key].history.has_changes()
+            for col in ins.mapper.column_attrs
+        )
         if not has_changes:
             continue
 
         old_val, new_val = get_old_and_new_dicts(obj)
-
         pending_logs.append({
             "obj": obj,
             "customer_id": ctx.get("customer_id") or getattr(obj, "customer_id", None),
@@ -225,7 +210,6 @@ def receive_before_flush(session: Session, flush_context: Any, instances: Any) -
             "new_value": new_val,
         })
 
-        # Check for automatic notifications (e.g. Quotation Approved)
         if entity_name == "Quotation":
             status_history = ins.attrs["status"].history
             if status_history.has_changes() and getattr(obj, "status") == "Approved":
@@ -240,7 +224,6 @@ def receive_before_flush(session: Session, flush_context: Any, instances: Any) -
                     )
                 )
 
-    # 3. Process deletes (session.deleted)
     for obj in session.deleted:
         if obj.__class__.__name__ == "AuditLog":
             continue
@@ -249,7 +232,6 @@ def receive_before_flush(session: Session, flush_context: Any, instances: Any) -
             continue
 
         old_val = model_to_dict(obj)
-
         pending_logs.append({
             "obj": obj,
             "customer_id": ctx.get("customer_id") or getattr(obj, "customer_id", None),
@@ -294,14 +276,13 @@ def receive_after_flush(session: Session, flush_context: Any) -> None:
                 obj = log_data.pop("obj")
                 ins = inspect(obj)
                 entity_id = str(getattr(obj, ins.mapper.primary_key[0].name)) if ins.mapper.primary_key else None
-                
-                # Compute new_value for inserts now that default columns and IDs are resolved
+
                 new_value = log_data["new_value"]
                 if log_data["action"] == "Create" and new_value is None:
                     new_value = model_to_dict(obj)
-                
+
                 values_list.append({
-                    "customer_id": log_data["customer_id"],
+                    "user_id": None,
                     "module_name": log_data["module_name"],
                     "action": log_data["action"],
                     "entity_name": log_data["entity_name"],
@@ -314,44 +295,6 @@ def receive_after_flush(session: Session, flush_context: Any) -> None:
                     "new_value": new_value,
                 })
             if values_list:
-                session.execute(
-                    insert(AuditLog),
-                    values_list
-                )
+                session.execute(insert(AuditLog), values_list)
         finally:
             session._logging_audit = False
-
-=======
-from sqlalchemy import create_engine, event
-from sqlalchemy.orm import sessionmaker
-from app.core.config import settings
-
-connect_args = {}
-if settings.DATABASE_URL.startswith("sqlite"):
-    connect_args["check_same_thread"] = False
-
-engine = create_engine(
-    settings.DATABASE_URL,
-    connect_args=connect_args,
-    pool_pre_ping=True,
-)
-
-# If SQLite, enforce foreign key constraints
-if settings.DATABASE_URL.startswith("sqlite"):
-    @event.listens_for(engine, "connect")
-    def set_sqlite_pragma(dbapi_connection, connection_record):
-        cursor = dbapi_connection.cursor()
-        cursor.execute("PRAGMA foreign_keys=ON")
-        cursor.close()
-
-SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
-
-
-def get_db():
-    """FastAPI dependency that provides a database session per request."""
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
->>>>>>> 8e92e3e1a77976101eee7ce21bf024e3038a07ea
