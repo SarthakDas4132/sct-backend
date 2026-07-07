@@ -30,6 +30,8 @@ class Customer(Base):
     customer_products = relationship("CustomerProduct", back_populates="customer", cascade="all, delete-orphan")
     service_schedules = relationship("ServiceSchedule", back_populates="customer", cascade="all, delete-orphan")
     inventory_reservations = relationship("InventoryReservation", back_populates="customer", cascade="all, delete-orphan")
+    notifications = relationship("Notification", back_populates="customer", passive_deletes=True)
+    audit_logs = relationship("AuditLog", back_populates="customer", passive_deletes=True)
     qr = relationship(
         "CustomerQR",
         back_populates="customer",

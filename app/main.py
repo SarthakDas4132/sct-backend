@@ -20,11 +20,14 @@ from app.core.schema_sync import (
     sync_legacy_product_schema,
     sync_legacy_warranty_schema,
 )
-from app.models import accessory, bill, bill_item, customer, customer_qr, inventory, product, quotation, quotation_item, service_record, warehouse, warranty  # noqa: F401
+from app.middleware.audit import AuditLogMiddleware
+from app.models import accessory, audit_log, bill, bill_item, customer, customer_qr, inventory, notification, product, quotation, quotation_item, service_record, user, warehouse, warranty  # noqa: F401
+from app.routers.audit_logs import router as audit_logs_router
 from app.routers.bills import router as bills_router
 from app.routers.customer_services import router as customer_services_router
 from app.routers.customers import router as customers_router
 from app.routers.dashboard import router as dashboard_router
+from app.routers.notifications import router as notifications_router
 from app.routers.products import router as products_router
 from app.routers.quotations import router as quotations_router
 from app.routers.warranties import router as warranties_router
@@ -56,6 +59,8 @@ if settings.cors_origins:
         allow_methods=["*"],
         allow_headers=["*"],
     )
+
+app.add_middleware(AuditLogMiddleware)
 
 app.mount("/uploads", StaticFiles(directory=str(product_upload_dir.parent)), name="uploads")
 
@@ -105,3 +110,5 @@ app.include_router(customer_services_router)
 app.include_router(services_router)
 app.include_router(warranties_router)
 app.include_router(dashboard_router)
+app.include_router(notifications_router)
+app.include_router(audit_logs_router)

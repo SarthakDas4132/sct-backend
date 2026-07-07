@@ -46,7 +46,7 @@ class BillingService:
         loan_amount: Decimal,
         paid_amount: Decimal,
     ) -> tuple[str, Decimal]:
-        received_amount = (advance_payment + down_payment + loan_amount + paid_amount).quantize(Decimal("0.01"))
+        received_amount = (advance_payment + loan_amount + paid_amount).quantize(Decimal("0.01"))
         if received_amount > total_amount:
             raise ValidationError("Payment values cannot exceed the bill total.")
 

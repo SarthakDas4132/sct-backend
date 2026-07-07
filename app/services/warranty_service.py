@@ -131,8 +131,9 @@ class WarrantyService:
             if product is None:
                 continue
 
+            unit_details_copy = list(unit_details)
             for _ in range(max(int(bill_item.quantity), 1)):
-                unit_detail = unit_details.pop(0) if unit_details else None
+                unit_detail = unit_details_copy.pop(0) if unit_details_copy else None
                 customer_product = CustomerProduct(
                     customer_id=bill.customer_id,
                     product_id=product.id,

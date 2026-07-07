@@ -15,7 +15,7 @@ class ServiceRecordService:
     SERVICE_SCHEDULES = (
         ("Free Service 1 (1000 KM)", "Free Service", 1, 1000),
         ("Free Service 2 (2000 KM)", "Free Service", 2, 2000),
-        ("3000 KM", "Paid Service", 3, 300),
+        ("3000 KM", "Paid Service", 3, 3000),
         ("4000 KM", "Paid Service", 4, 4000),
         ("5000 KM", "Paid Service", 5, 5000),
         ("10000 KM", "Paid Service", 6, 10000),

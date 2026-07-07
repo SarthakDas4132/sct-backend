@@ -56,8 +56,31 @@ from app.schemas.warranty import (
     WarrantyRead,
     WarrantyStatusRead,
 )
+from app.schemas.notification import (
+    NotificationBase,
+    NotificationCreate,
+    NotificationUpdate,
+    NotificationResponse,
+    NotificationListResponse,
+)
+from app.schemas.audit_log import (
+    AuditLogBase,
+    AuditLogCreate,
+    AuditLogResponse,
+    AuditLogListResponse,
+)
+
 
 __all__ = [
+    "NotificationBase",
+    "NotificationCreate",
+    "NotificationUpdate",
+    "NotificationResponse",
+    "NotificationListResponse",
+    "AuditLogBase",
+    "AuditLogCreate",
+    "AuditLogResponse",
+    "AuditLogListResponse",
     "BillCreate",
     "BillCreateResponse",
     "BillEMIDetailCreate",

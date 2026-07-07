@@ -49,9 +49,29 @@ class QuotationCreate(QuotationBase):
     items: list[QuotationItemCreate] = Field(min_length=1)
 
 
-class QuotationUpdate(QuotationBase):
+class QuotationUpdate(ORMBaseModel):
     customer_id: int | None = Field(default=None, gt=0)
+    model_name: str | None = Field(default=None, min_length=1, max_length=255)
+    invoice_value: Decimal | None = Field(default=None, gt=0)
+    insurance: Decimal | None = Field(default=None, ge=0)
+    rto: Decimal | None = Field(default=None, ge=0)
+    tcs: Decimal | None = Field(default=None, ge=0)
+    fast_tag: Decimal | None = Field(default=None, ge=0)
+    extended_warranty: Decimal | None = Field(default=None, ge=0)
+    accessories: Decimal | None = Field(default=None, ge=0)
+    vas: Decimal | None = Field(default=None, ge=0)
+    customer_advisor: str | None = Field(default=None, min_length=1, max_length=255)
+    advisor_mobile: str | None = Field(default=None, min_length=1, max_length=20)
+    notes: str | None = Field(default=None, max_length=5000)
     items: list[QuotationItemCreate] | None = Field(default=None, min_length=1)
+
+    @field_validator("notes", mode="before")
+    @classmethod
+    def normalize_notes(cls, value: object) -> object:
+        if not isinstance(value, str):
+            return value
+        stripped = value.strip()
+        return stripped or None
 
 
 class QuotationRejectRequest(ORMBaseModel):

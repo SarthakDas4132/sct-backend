@@ -1,5 +1,5 @@
 import shutil
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
 
@@ -276,13 +276,14 @@ class InventoryService:
             raise NotFoundError("Customer not found.")
         if payload.quotation_id and quotation is None:
             raise NotFoundError("Quotation not found.")
+        now = datetime.now(timezone.utc)
         reservation = InventoryReservation(
-            reservation_number=f"RES-{datetime.utcnow().timestamp():.0f}",
+            reservation_number=f"RES-{now.timestamp():.0f}",
             customer_id=payload.customer_id,
             product_id=payload.product_id,
             quotation_id=payload.quotation_id,
             reserved_by=payload.reserved_by or (customer.name if customer else "System"),
-            reserved_at=datetime.utcnow(),
+            reserved_at=now,
             expiry_time=payload.expiry_time,
             status=payload.status,
         )

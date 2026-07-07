@@ -1,6 +1,8 @@
 from app.models.accessory import Accessory, AccessoryCategory, AccessoryLocation
+from app.models.audit_log import AuditLog
 from app.models.customer import Customer
 from app.models.customer_qr import CustomerQR
+from app.models.notification import Notification, NotificationHistory, NotificationTemplate
 from app.models.product import Product, ProductImage, ProductQR, ProductSpecification
 from app.models.bill import Bill, BillEMIDetail, FinanceCompany
 from app.models.bill_item import BillItem
@@ -10,13 +12,18 @@ from app.models.warranty import CustomerProduct, Warranty, WarrantyClaim, Warran
 from app.models.service_record import ServiceRecord, ServiceSchedule
 from app.models.quotation import Quotation
 from app.models.quotation_item import QuotationItem
+from app.models.user import User
 
 __all__ = [
     "Accessory",
     "AccessoryCategory",
     "AccessoryLocation",
+    "AuditLog",
     "Customer",
     "CustomerQR",
+    "Notification",
+    "NotificationHistory",
+    "NotificationTemplate",
     "Product",
     "ProductImage",
     "ProductQR",
@@ -36,6 +43,7 @@ __all__ = [
     "WarehouseZone",
     "Quotation",
     "QuotationItem",
+    "User",
     "Warranty",
     "WarrantyClaim",
     "WarrantyDocument",

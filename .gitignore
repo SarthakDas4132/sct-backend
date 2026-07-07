@@ -5,3 +5,4 @@ __pycache__/
 .env
 alembic/versions/*
 !alembic/versions/20260630_0006_quotation_module.py
+!alembic/versions/20260703_0007_notifications_audit_logs.py

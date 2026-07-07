@@ -103,6 +103,21 @@ class QuotationService:
         quotation.total_amount = total_amount.quantize(Decimal("0.01"))
 
     @staticmethod
+    def _update_quotation_totals(quotation: Quotation) -> None:
+        items_total = sum((Decimal(str(item.amount)) for item in quotation.items), Decimal("0.00"))
+        quotation.invoice_value = items_total.quantize(Decimal("0.01"))
+        quotation.total_amount = (
+            items_total
+            + Decimal(str(quotation.insurance or 0))
+            + Decimal(str(quotation.rto or 0))
+            + Decimal(str(quotation.tcs or 0))
+            + Decimal(str(quotation.fast_tag or 0))
+            + Decimal(str(quotation.extended_warranty or 0))
+            + Decimal(str(quotation.accessories or 0))
+            + Decimal(str(quotation.vas or 0))
+        ).quantize(Decimal("0.01"))
+
+    @staticmethod
     def _validate_editable(quotation: Quotation) -> None:
         if quotation.status in QuotationService.TERMINAL_STATUSES:
             raise ValidationError(f"Quotation cannot be modified when status is {quotation.status}.")
@@ -136,17 +151,7 @@ class QuotationService:
         db.add(quotation)
         db.flush()
         QuotationService._replace_items(db, quotation, payload.items)
-        quotation.total_amount = (
-            Decimal(str(quotation.invoice_value))
-            + Decimal(str(quotation.insurance))
-            + Decimal(str(quotation.rto))
-            + Decimal(str(quotation.tcs))
-            + Decimal(str(quotation.fast_tag))
-            + Decimal(str(quotation.extended_warranty))
-            + Decimal(str(quotation.accessories))
-            + Decimal(str(quotation.vas))
-            + Decimal(str(quotation.total_amount))
-        ).quantize(Decimal("0.01"))
+        QuotationService._update_quotation_totals(quotation)
         db.commit()
         db.refresh(quotation)
         return QuotationService.get_quotation(db, quotation.id)
@@ -191,17 +196,7 @@ class QuotationService:
                 setattr(quotation, field, updates[field])
         if "items" in updates and updates["items"] is not None:
             QuotationService._replace_items(db, quotation, payload.items or [])
-        quotation.total_amount = (
-            Decimal(str(quotation.invoice_value))
-            + Decimal(str(quotation.insurance))
-            + Decimal(str(quotation.rto))
-            + Decimal(str(quotation.tcs))
-            + Decimal(str(quotation.fast_tag))
-            + Decimal(str(quotation.extended_warranty))
-            + Decimal(str(quotation.accessories))
-            + Decimal(str(quotation.vas))
-            + Decimal(str(quotation.total_amount if quotation.total_amount else 0))
-        ).quantize(Decimal("0.01"))
+        QuotationService._update_quotation_totals(quotation)
 
         db.commit()
         db.refresh(quotation)
@@ -231,9 +226,7 @@ class QuotationService:
                 amount=amount,
             )
         )
-        quotation.total_amount = (
-            Decimal(str(quotation.total_amount)) + amount
-        ).quantize(Decimal("0.01"))
+        QuotationService._update_quotation_totals(quotation)
         db.commit()
         db.refresh(quotation)
         return QuotationService.get_quotation(db, quotation.id)
@@ -264,10 +257,7 @@ class QuotationService:
         rate = Decimal(str((product or QuotationService._get_active_product(db, item.product_id)).selling_price))
         item.rate = rate
         item.amount = (rate * item.quantity).quantize(Decimal("0.01"))
-        quotation.total_amount = sum(
-            (Decimal(str(existing_item.amount)) for existing_item in quotation.items),
-            Decimal("0.00"),
-        ).quantize(Decimal("0.01"))
+        QuotationService._update_quotation_totals(quotation)
 
         db.commit()
         db.refresh(quotation)
@@ -285,10 +275,7 @@ class QuotationService:
             raise ValidationError("Quotation must contain at least one item.")
 
         quotation.items.remove(item)
-        quotation.total_amount = sum(
-            (Decimal(str(existing_item.amount)) for existing_item in quotation.items),
-            Decimal("0.00"),
-        ).quantize(Decimal("0.01"))
+        QuotationService._update_quotation_totals(quotation)
 
         db.commit()
         db.refresh(quotation)

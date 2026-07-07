@@ -29,6 +29,16 @@ def get_products(db: Session = Depends(get_db)) -> list[ProductRead]:
     return InventoryService.list_products(db)
 
 
+@router.post("/scan-qr", response_model=ProductDetailRead)
+def scan_product_qr(payload: ProductQRScanRequest, db: Session = Depends(get_db)) -> ProductDetailRead:
+    return InventoryService.scan_product_qr(db, payload.qr_value)
+
+
+@router.get("/by-qr/{qr_code}", response_model=ProductDetailRead)
+def get_product_by_qr(qr_code: str, db: Session = Depends(get_db)) -> ProductDetailRead:
+    return InventoryService.get_product_by_qr_code(db, qr_code)
+
+
 @router.get("/{product_id}", response_model=ProductDetailRead)
 def get_product(product_id: int, db: Session = Depends(get_db)) -> ProductDetailRead:
     return InventoryService.get_product_detail(db, product_id)
@@ -92,13 +102,3 @@ def generate_product_qr(
 @router.get("/{product_id}/qr", response_model=ProductQRRead)
 def get_product_qr(product_id: int, db: Session = Depends(get_db)) -> ProductQRRead:
     return InventoryService.get_product_qr(db, product_id)
-
-
-@router.post("/scan-qr", response_model=ProductDetailRead)
-def scan_product_qr(payload: ProductQRScanRequest, db: Session = Depends(get_db)) -> ProductDetailRead:
-    return InventoryService.scan_product_qr(db, payload.qr_value)
-
-
-@router.get("/by-qr/{qr_code}", response_model=ProductDetailRead)
-def get_product_by_qr(qr_code: str, db: Session = Depends(get_db)) -> ProductDetailRead:
-    return InventoryService.get_product_by_qr_code(db, qr_code)
