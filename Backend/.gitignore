@@ -1,0 +1,20 @@
+<<<<<<< HEAD
+﻿venv/
+=======
+venv/
+.venv/
+>>>>>>> 8e92e3e1a77976101eee7ce21bf024e3038a07ea
+__pycache__/
+*.pyc
+*.pyc.*
+.env
+<<<<<<< HEAD
+alembic/versions/*
+!alembic/versions/20260630_0006_quotation_module.py
+!alembic/versions/20260703_0007_notifications_audit_logs.py
+=======
+procurement.db
+scratch/
+.pytest_cache/
+.tempmediaStorage/
+>>>>>>> 8e92e3e1a77976101eee7ce21bf024e3038a07ea

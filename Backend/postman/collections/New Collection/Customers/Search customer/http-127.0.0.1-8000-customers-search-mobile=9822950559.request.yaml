@@ -1,0 +1,7 @@
+$kind: http-request
+name: http://127.0.0.1:8000/customers/search?mobile=9822950559
+url: http://127.0.0.1:8000/customers/search?mobile=9822950559
+method: GET
+queryParams:
+  mobile: "9822950559"
+order: 1781771367770

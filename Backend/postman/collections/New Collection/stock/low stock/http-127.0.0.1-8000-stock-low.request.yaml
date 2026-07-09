@@ -1,0 +1,5 @@
+$kind: http-request
+name: http://127.0.0.1:8000/stock/low
+url: http://127.0.0.1:8000/stock/low
+method: GET
+order: 1781586643912

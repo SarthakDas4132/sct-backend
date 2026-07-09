@@ -1,0 +1,5 @@
+$kind: http-request
+name: http://10.249.49.26:8000/dashboard/summary
+url: http://10.249.49.26:8000/dashboard/summary
+method: GET
+order: 1781590082433
