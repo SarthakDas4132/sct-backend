@@ -1,8 +1,8 @@
 {
   "info": {
     "_postman_id": "a90df791-381a-4648-9bf5-c6ee8153b6fa",
-    "name": "TractorOS - Service Module (Full Phase 1, 2, & 3)",
-    "description": "Postman Collection for testing all features of the TractorOS Service Module including auto-assignment, Job Card management (Phase 2), and Material Issue Slips (Phase 3).\n\nVariables:\n- base_url: http://127.0.0.1:8001/api/v1\n- mechanic_id: (UUID of mechanic)\n- job_card_id: (UUID of job card)\n- slip_id: (UUID of material issue slip)\n- slip_item_id: (UUID of line item on slip)\n- spare_part_id: (UUID of catalog spare part)",
+    "name": "TractorOS - Service Module (Full Phase 1 to 4)",
+    "description": "Postman Collection for testing all features of the TractorOS Service Module (auto-assignment, job cards, parts issue, execution, invoicing, payment, feedback, and history).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -12,7 +12,22 @@
       "type": "string"
     },
     {
+      "key": "customer_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "tractor_id",
+      "value": "",
+      "type": "string"
+    },
+    {
       "key": "mechanic_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "branch_id",
       "value": "",
       "type": "string"
     },
@@ -35,22 +50,28 @@
       "key": "spare_part_id",
       "value": "",
       "type": "string"
+    },
+    {
+      "key": "invoice_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "media_id",
+      "value": "",
+      "type": "string"
     }
   ],
   "item": [
     {
-      "name": "1. Administrative Configuration",
+      "name": "1. Baseline Configurations",
       "item": [
         {
           "name": "List Branches",
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{base_url}}/branches",
-              "host": ["{{base_url}}"],
-              "path": ["branches"]
-            }
+            "url": "{{base_url}}/branches"
           }
         },
         {
@@ -58,11 +79,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{base_url}}/mechanics",
-              "host": ["{{base_url}}"],
-              "path": ["mechanics"]
-            }
+            "url": "{{base_url}}/mechanics"
           }
         },
         {
@@ -70,11 +87,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{base_url}}/customers",
-              "host": ["{{base_url}}"],
-              "path": ["customers"]
-            }
+            "url": "{{base_url}}/customers"
           }
         },
         {
@@ -82,20 +95,16 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{base_url}}/tractors",
-              "host": ["{{base_url}}"],
-              "path": ["tractors"]
-            }
+            "url": "{{base_url}}/tractors"
           }
         }
       ]
     },
     {
-      "name": "2. Service Request (Lead) Workflow",
+      "name": "2. Service Request & Auto-Assignment",
       "item": [
         {
-          "name": "Create Service Request (Triggers Auto-Assignment)",
+          "name": "Create Service Request (Triggers Job Card Auto-Creation)",
           "request": {
             "method": "POST",
             "header": [
@@ -106,59 +115,34 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"customer_id\": \"PASTE_CUSTOMER_ID_HERE\",\n  \"tractor_id\": \"PASTE_TRACTOR_ID_HERE\",\n  \"complaint\": \"Hydraulic system pulling to side, oil leaking\",\n  \"priority\": \"High\",\n  \"preferred_date\": \"2026-07-10\",\n  \"customer_latitude\": 19.1158,\n  \"customer_longitude\": 73.9719\n}"
+              "raw": "{\n  \"customer_id\": \"{{customer_id}}\",\n  \"tractor_id\": \"{{tractor_id}}\",\n  \"complaint\": \"Intake valve misfire & start lag\",\n  \"priority\": \"High\",\n  \"preferred_date\": \"2026-07-10\",\n  \"customer_latitude\": 19.1158,\n  \"customer_longitude\": 73.9719\n}"
             },
-            "url": {
-              "raw": "{{base_url}}/service-requests",
-              "host": ["{{base_url}}"],
-              "path": ["service-requests"]
-            },
-            "description": "Creates a new Service Request. Calculates distance, filters available mechanics, routes to nearest branch, assigns workload, and automatically generates a Job Card."
+            "url": "{{base_url}}/service-requests"
           }
         },
         {
-          "name": "List All Service Requests",
+          "name": "List Service Requests",
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{base_url}}/service-requests",
-              "host": ["{{base_url}}"],
-              "path": ["service-requests"]
-            }
+            "url": "{{base_url}}/service-requests"
           }
         }
       ]
     },
     {
-      "name": "3. Job Card Workflows (Phase 2)",
+      "name": "3. Diagnostics & Part Allocation",
       "item": [
         {
           "name": "List All Job Cards",
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{base_url}}/jobcards",
-              "host": ["{{base_url}}"],
-              "path": ["jobcards"]
-            }
+            "url": "{{base_url}}/jobcards"
           }
         },
         {
-          "name": "Get Job Card Details",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{base_url}}/jobcards/{{job_card_id}}",
-              "host": ["{{base_url}}"],
-              "path": ["jobcards", "{{job_card_id}}"]
-            }
-          }
-        },
-        {
-          "name": "Update Job Card Status (e.g. Accept Job)",
+          "name": "Accept Job (Transition to In Progress)",
           "request": {
             "method": "PATCH",
             "header": [
@@ -171,16 +155,11 @@
               "mode": "raw",
               "raw": "{\n  \"status\": \"In Progress\"\n}"
             },
-            "url": {
-              "raw": "{{base_url}}/jobcards/{{job_card_id}}/status",
-              "host": ["{{base_url}}"],
-              "path": ["jobcards", "{{job_card_id}}", "status"]
-            },
-            "description": "Strict workflow transition: Assigned -> In Progress -> Waiting For Parts -> Completed -> Closed."
+            "url": "{{base_url}}/jobcards/{{job_card_id}}/status"
           }
         },
         {
-          "name": "Submit Diagnostic Inspection",
+          "name": "Submit Inspection Diagnostic",
           "request": {
             "method": "PATCH",
             "header": [
@@ -191,103 +170,17 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"observed_problem\": \"Cylinder head gaskets are heavily leaking oil.\",\n  \"diagnosis\": \"Replace head cylinder gasket set.\",\n  \"estimated_repair_time\": 4.5,\n  \"service_type\": \"Workshop\",\n  \"inspection_notes\": \"Engine oil level is low. Flush oil.\"\n}"
+              "raw": "{\n  \"observed_problem\": \"Valves seat inserts are worn out.\",\n  \"diagnosis\": \"Replace engine valves and Swop Engine Oil.\",\n  \"estimated_repair_time\": 3.5,\n  \"service_type\": \"Field\",\n  \"inspection_notes\": \"Needs 2 filters and 2 oil containers.\"\n}"
             },
-            "url": {
-              "raw": "{{base_url}}/jobcards/{{job_card_id}}/inspection",
-              "host": ["{{base_url}}"],
-              "path": ["jobcards", "{{job_card_id}}", "inspection"]
-            },
-            "description": "Fills diagnostics and automatically logs an 'Inspection Completed' event on the timeline."
+            "url": "{{base_url}}/jobcards/{{job_card_id}}/inspection"
           }
         },
-        {
-          "name": "Update Completion Information",
-          "request": {
-            "method": "PATCH",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"work_performed\": \"Replaced head cylinder gasket set, flushed oil, and checked compression.\",\n  \"mechanic_remarks\": \"Compression restored to specs. Tractor running fine.\",\n  \"service_summary\": \"Gasket replacement and oil flush.\"\n}"
-            },
-            "url": {
-              "raw": "{{base_url}}/jobcards/{{job_card_id}}",
-              "host": ["{{base_url}}"],
-              "path": ["jobcards", "{{job_card_id}}"]
-            }
-          }
-        },
-        {
-          "name": "Get Job Card Timeline Logs",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{base_url}}/jobcards/{{job_card_id}}/timeline",
-              "host": ["{{base_url}}"],
-              "path": ["jobcards", "{{job_card_id}}", "timeline"]
-            }
-          }
-        },
-        {
-          "name": "Upload Attachment (Before/After Media)",
-          "request": {
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "formdata",
-              "formdata": [
-                {
-                  "key": "file",
-                  "type": "file",
-                  "src": []
-                },
-                {
-                  "key": "attachment_type",
-                  "value": "Before Image",
-                  "type": "text"
-                }
-              ]
-            },
-            "url": {
-              "raw": "{{base_url}}/jobcards/{{job_card_id}}/attachments",
-              "host": ["{{base_url}}"],
-              "path": ["jobcards", "{{job_card_id}}", "attachments"]
-            }
-          }
-        }
-      ]
-    },
-    {
-      "name": "4. Material Issue Slips (Phase 3)",
-      "item": [
         {
           "name": "GET Spare Parts Catalogue",
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{base_url}}/service/spare-parts",
-              "host": ["{{base_url}}"],
-              "path": ["service", "spare-parts"]
-            }
-          }
-        },
-        {
-          "name": "GET Single Spare Part",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{base_url}}/service/spare-parts/{{spare_part_id}}",
-              "host": ["{{base_url}}"],
-              "path": ["service", "spare-parts", "{{spare_part_id}}"]
-            }
+            "url": "{{base_url}}/service/spare-parts"
           }
         },
         {
@@ -302,41 +195,13 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"job_card_id\": \"{{job_card_id}}\",\n  \"mechanic_id\": \"{{mechanic_id}}\",\n  \"branch_id\": \"PASTE_BRANCH_ID_HERE\"\n}"
+              "raw": "{\n  \"job_card_id\": \"{{job_card_id}}\",\n  \"mechanic_id\": \"{{mechanic_id}}\",\n  \"branch_id\": \"{{branch_id}}\"\n}"
             },
-            "url": {
-              "raw": "{{base_url}}/material-slips",
-              "host": ["{{base_url}}"],
-              "path": ["material-slips"]
-            }
+            "url": "{{base_url}}/material-slips"
           }
         },
         {
-          "name": "List All Material Issue Slips",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{base_url}}/material-slips",
-              "host": ["{{base_url}}"],
-              "path": ["material-slips"]
-            }
-          }
-        },
-        {
-          "name": "Get Slip Details (Show Cart Items)",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{base_url}}/material-slips/{{slip_id}}",
-              "host": ["{{base_url}}"],
-              "path": ["material-slips", "{{slip_id}}"]
-            }
-          }
-        },
-        {
-          "name": "Add Part to Cart (Merge Quantities)",
+          "name": "Add Part to Cart",
           "request": {
             "method": "POST",
             "header": [
@@ -347,50 +212,13 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"inventory_item_id\": \"{{spare_part_id}}\",\n  \"requested_quantity\": 2.0,\n  \"remarks\": \"Required for servicing\"\n}"
+              "raw": "{\n  \"inventory_item_id\": \"{{spare_part_id}}\",\n  \"requested_quantity\": 3.0,\n  \"remarks\": \"Required for servicing\"\n}"
             },
-            "url": {
-              "raw": "{{base_url}}/material-slips/{{slip_id}}/items",
-              "host": ["{{base_url}}"],
-              "path": ["material-slips", "{{slip_id}}", "items"]
-            }
+            "url": "{{base_url}}/material-slips/{{slip_id}}/items"
           }
         },
         {
-          "name": "Update Cart Part Quantity",
-          "request": {
-            "method": "PATCH",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"requested_quantity\": 5.0,\n  \"remarks\": \"Increasing quantity to cover extra filters\"\n}"
-            },
-            "url": {
-              "raw": "{{base_url}}/material-slips/{{slip_id}}/items/{{slip_item_id}}",
-              "host": ["{{base_url}}"],
-              "path": ["material-slips", "{{slip_id}}", "items", "{{slip_item_id}}"]
-            }
-          }
-        },
-        {
-          "name": "Remove Part from Cart",
-          "request": {
-            "method": "DELETE",
-            "header": [],
-            "url": {
-              "raw": "{{base_url}}/material-slips/{{slip_id}}/items/{{slip_item_id}}",
-              "host": ["{{base_url}}"],
-              "path": ["material-slips", "{{slip_id}}", "items", "{{slip_item_id}}"]
-            }
-          }
-        },
-        {
-          "name": "Generate Material Issue Slip (Transition to Requested)",
+          "name": "Request Issue Slip",
           "request": {
             "method": "PATCH",
             "header": [
@@ -403,16 +231,11 @@
               "mode": "raw",
               "raw": "{\n  \"status\": \"Requested\"\n}"
             },
-            "url": {
-              "raw": "{{base_url}}/material-slips/{{slip_id}}",
-              "host": ["{{base_url}}"],
-              "path": ["material-slips", "{{slip_id}}"]
-            },
-            "description": "Fails with HTTP 400 if cart is empty. Transitions status to 'Requested'."
+            "url": "{{base_url}}/material-slips/{{slip_id}}"
           }
         },
         {
-          "name": "Simulate Inventory Approval & Issue (Transition to Issued)",
+          "name": "Issue Parts (Simulate Warehouse OUT)",
           "request": {
             "method": "PATCH",
             "header": [
@@ -425,54 +248,232 @@
               "mode": "raw",
               "raw": "{\n  \"status\": \"Issued\"\n}"
             },
-            "url": {
-              "raw": "{{base_url}}/material-slips/{{slip_id}}",
-              "host": ["{{base_url}}"],
-              "path": ["material-slips", "{{slip_id}}"]
-            },
-            "description": "Once issued, items.issued_quantity is set. Slips are locked (read-only)."
-          }
-        },
-        {
-          "name": "Delete Draft Slip",
-          "request": {
-            "method": "DELETE",
-            "header": [],
-            "url": {
-              "raw": "{{base_url}}/material-slips/{{slip_id}}",
-              "host": ["{{base_url}}"],
-              "path": ["material-slips", "{{slip_id}}"]
-            },
-            "description": "Only allowed while slip status is 'Draft'."
+            "url": "{{base_url}}/material-slips/{{slip_id}}"
           }
         }
       ]
     },
     {
-      "name": "5. Mechanic Scopes",
+      "name": "4. Execution & Parts Consumption",
       "item": [
         {
-          "name": "Get Mechanic Dashboard",
+          "name": "Start Travelling to Customer",
           "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{base_url}}/mechanics/{{mechanic_id}}/dashboard",
-              "host": ["{{base_url}}"],
-              "path": ["mechanics", "{{mechanic_id}}", "dashboard"]
-            }
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Travelling\"\n}"
+            },
+            "url": "{{base_url}}/jobcards/{{job_card_id}}/status"
           }
         },
         {
-          "name": "Get Mechanic Notifications",
+          "name": "Register Arrived at Customer",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": "{{base_url}}/jobcards/{{job_card_id}}/arrived"
+          }
+        },
+        {
+          "name": "Start Servicing (Service Started)",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": "{{base_url}}/jobcards/{{job_card_id}}/start"
+          }
+        },
+        {
+          "name": "Set Job In Progress (Repair In Progress)",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": "{{base_url}}/jobcards/{{job_card_id}}/progress"
+          }
+        },
+        {
+          "name": "Record Part Consumption (Used + Returned)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"consumed_quantity\": 2.0,\n  \"returned_quantity\": 1.0,\n  \"remarks\": \"Used 2, returned 1 extra\"\n}"
+            },
+            "url": "{{base_url}}/material-slips/{{slip_id}}/items/{{slip_item_id}}/consumption"
+          }
+        },
+        {
+          "name": "Upload Media Attachment",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "media_type",
+                  "value": "Before Image",
+                  "type": "text"
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "url": "{{base_url}}/jobcards/{{job_card_id}}/media"
+          }
+        },
+        {
+          "name": "Get Job Card Media",
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{base_url}}/mechanics/{{mechanic_id}}/notifications",
-              "host": ["{{base_url}}"],
-              "path": ["mechanics", "{{mechanic_id}}", "notifications"]
-            }
+            "url": "{{base_url}}/jobcards/{{job_card_id}}/media"
+          }
+        },
+        {
+          "name": "Delete Media Attachment",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{base_url}}/media/{{media_id}}"
+          }
+        },
+        {
+          "name": "Complete Servicing (Service Completed)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"work_performed\": \"Replaced valves and swoped oil.\",\n  \"mechanic_remarks\": \"Service completed successfully.\",\n  \"service_summary\": \"Overhauled cylinder heads.\",\n  \"actual_service_duration\": 2.5\n}"
+            },
+            "url": "{{base_url}}/jobcards/{{job_card_id}}/complete"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Billing & Invoicing",
+      "item": [
+        {
+          "name": "Generate Invoice",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"job_card_id\": \"{{job_card_id}}\",\n  \"inspection_charges\": 100.0,\n  \"repair_charges\": 400.0,\n  \"visiting_charges\": 150.0,\n  \"other_charges\": 0.0,\n  \"discount_amount\": 150.0\n}"
+            },
+            "url": "{{base_url}}/billing/invoice"
+          }
+        },
+        {
+          "name": "Get Invoice Details",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/billing/invoice/{{invoice_id}}"
+          }
+        },
+        {
+          "name": "Record Payment (UPI/Cash)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"invoice_id\": \"{{invoice_id}}\",\n  \"payment_amount\": 5800.0,\n  \"payment_mode\": \"UPI\"\n}"
+            },
+            "url": "{{base_url}}/billing/payment"
+          }
+        },
+        {
+          "name": "Get Invoices History",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/billing/history?customer_id={{customer_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Closure & Customer Feedback",
+      "item": [
+        {
+          "name": "Close Job Card",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": "{{base_url}}/jobcards/{{job_card_id}}/close"
+          }
+        },
+        {
+          "name": "Submit Customer Feedback",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rating\": 5,\n  \"comments\": \"Fast resolution and good mechanic response!\",\n  \"satisfied\": true,\n  \"recommend\": true\n}"
+            },
+            "url": "{{base_url}}/jobcards/{{job_card_id}}/feedback"
+          }
+        },
+        {
+          "name": "GET Customer Feedback",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/jobcards/{{job_card_id}}/feedback"
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Customer History",
+      "item": [
+        {
+          "name": "GET Complete Service History",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/customers/{{customer_id}}/service-history"
           }
         }
       ]
