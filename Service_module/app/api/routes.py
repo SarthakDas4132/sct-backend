@@ -42,6 +42,8 @@ from app.repositories.job_card import (
 
 from app.services.service_request import service_request_service
 from app.services.job_card import job_card_service
+from app.service.service_execution.services.service_execution import service_execution_service
+from app.service.feedback.services.closure import job_closure_service
 
 router = APIRouter()
 
@@ -244,7 +246,13 @@ def update_job_card_status(
     admin_override: bool = False, 
     db: Session = Depends(get_db)
 ):
-    return job_card_service.update_job_card_status(db, job_card_id=id, status_name=status_update.status, admin_override=admin_override)
+    status_name = status_update.status
+    if status_name == "Service Started":
+        return service_execution_service.start(db, job_card_id=id, admin_override=admin_override)
+    elif status_name == "Closed":
+        return job_closure_service.close_job(db, job_card_id=id, admin_override=admin_override)
+        
+    return job_card_service.update_job_card_status(db, job_card_id=id, status_name=status_name, admin_override=admin_override)
 
 @router.patch("/jobcards/{id}/inspection", response_model=JobCardSchema)
 def update_job_card_inspection(
@@ -336,7 +344,9 @@ def get_timeline(id: UUID, db: Session = Depends(get_db)):
 # --- Mount Material Issue Module Routers ---
 from app.material_issue.routes.spare_part import router as spare_part_router
 from app.material_issue.routes.material_issue import router as material_issue_router
+from app.service.routes import router as service_router
 
 router.include_router(spare_part_router)
 router.include_router(material_issue_router)
+router.include_router(service_router)
 

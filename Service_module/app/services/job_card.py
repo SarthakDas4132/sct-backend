@@ -21,10 +21,15 @@ logger = logging.getLogger(__name__)
 
 class JobCardService:
     ALLOWED_TRANSITIONS = {
-        "Assigned": ["In Progress"],
-        "In Progress": ["Waiting For Parts", "Completed"],
-        "Waiting For Parts": ["In Progress"],
+        "Assigned": ["Travelling", "In Progress"],
+        "Travelling": ["Reached Customer"],
+        "Reached Customer": ["Service Started"],
+        "Service Started": ["Repair In Progress"],
+        "In Progress": ["Waiting For Parts", "Completed", "Service Completed"],
+        "Repair In Progress": ["Waiting For Parts", "Service Completed"],
+        "Waiting For Parts": ["Repair In Progress", "In Progress", "Travelling"],
         "Completed": ["Closed"],
+        "Service Completed": ["Closed"],
         "Closed": [] # Terminal state
     }
 
@@ -78,30 +83,46 @@ class JobCardService:
         # 2. Validate Transitions
         allowed_next_states = cls.ALLOWED_TRANSITIONS.get(current_status, [])
         if status_name not in allowed_next_states and not admin_override:
-            # "Completion cannot happen unless the job is In Progress" is implicitly enforced
-            # since Waiting For Parts can only go back to In Progress, not directly to Completed.
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail=f"Invalid status transition from '{current_status}' to '{status_name}'."
             )
 
         # 3. Process Side Effects & Log Timeline Events
-        if status_name == "In Progress":
-            if current_status == "Assigned":
-                # Start of initial repair
-                cls.add_timeline_event(db, job_card.id, "Mechanic Accepted", "Mechanic accepted job card assignment.")
-                cls.add_timeline_event(db, job_card.id, "Inspection Started", "Initial tractor diagnostic inspection started.")
-            elif current_status == "Waiting For Parts":
-                # Resumption of service after parts delivery
-                cls.add_timeline_event(db, job_card.id, "Service Started", "Spare parts arrived. Servicing work resumed.")
-
+        if status_name == "Travelling":
+            cls.add_timeline_event(db, job_card.id, "Travelling", "Mechanic is travelling to customer.")
             # Update mechanic status to Working
             mechanic = job_card.mechanic
             if mechanic and mechanic.current_status == "Available":
                 mechanic.current_status = "Working"
                 db.add(mechanic)
-
             # Update associated ServiceRequest status
+            service_request = job_card.service_request
+            if service_request:
+                service_request.status = "In Progress"
+                db.add(service_request)
+
+        elif status_name == "Reached Customer":
+            cls.add_timeline_event(db, job_card.id, "Reached Customer", "Mechanic reached customer location.")
+
+        elif status_name == "Service Started":
+            cls.add_timeline_event(db, job_card.id, "Service Started", "Tractor servicing started.")
+
+        elif status_name == "Repair In Progress":
+            cls.add_timeline_event(db, job_card.id, "Repair In Progress", "Tractor repairs are in progress.")
+
+        elif status_name == "In Progress":
+            if current_status == "Assigned":
+                cls.add_timeline_event(db, job_card.id, "Mechanic Accepted", "Mechanic accepted job card assignment.")
+                cls.add_timeline_event(db, job_card.id, "Inspection Started", "Initial tractor diagnostic inspection started.")
+            elif current_status == "Waiting For Parts":
+                cls.add_timeline_event(db, job_card.id, "Service Started", "Spare parts arrived. Servicing work resumed.")
+
+            mechanic = job_card.mechanic
+            if mechanic and mechanic.current_status == "Available":
+                mechanic.current_status = "Working"
+                db.add(mechanic)
+
             service_request = job_card.service_request
             if service_request:
                 service_request.status = "In Progress"
@@ -114,18 +135,10 @@ class JobCardService:
                 service_request.status = "Waiting For Parts"
                 db.add(service_request)
 
-        elif status_name == "Completed":
-            # "Completion cannot happen unless the job is In Progress"
-            if current_status != "In Progress" and not admin_override:
-                raise HTTPException(
-                    status_code=status.HTTP_400_BAD_REQUEST,
-                    detail="Completion cannot happen unless the job is currently In Progress."
-                )
-
+        elif status_name in ["Completed", "Service Completed"]:
             job_card.completed_at = datetime.utcnow()
             cls.add_timeline_event(db, job_card.id, "Service Completed", "Tractor servicing successfully completed.")
             
-            # Re-enable mechanic availability by decrementing workload
             mechanic = job_card.mechanic
             if mechanic:
                 if mechanic.current_active_jobs > 0:
@@ -134,7 +147,6 @@ class JobCardService:
                     mechanic.current_status = "Available"
                 db.add(mechanic)
 
-            # Complete associated ServiceRequest
             service_request = job_card.service_request
             if service_request:
                 service_request.status = "Completed"

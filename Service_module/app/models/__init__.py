@@ -15,6 +15,11 @@ from app.material_issue.models.spare_part import SparePart
 from app.material_issue.models.material_issue_slip import MaterialIssueSlip
 from app.material_issue.models.material_issue_item import MaterialIssueItem
 
+# Import Phase 4 models to register them on the metadata
+from app.service.media.models.job_media import JobMedia
+from app.service.invoice.models.invoice import Invoice
+from app.service.feedback.models.feedback import CustomerFeedback
+
 __all__ = [
     "Base",
     "Branch",
@@ -30,4 +35,7 @@ __all__ = [
     "SparePart",
     "MaterialIssueSlip",
     "MaterialIssueItem",
+    "JobMedia",
+    "Invoice",
+    "CustomerFeedback",
 ]

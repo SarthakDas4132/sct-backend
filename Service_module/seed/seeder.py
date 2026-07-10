@@ -63,15 +63,15 @@ def seed_data():
         # 1.5 Seed Spare Parts catalog
         print("Seeding Spare Parts Catalog...")
         parts_data = [
-            {"name": "Engine Oil Filter", "category": "Filter", "available_quantity": 150.0, "unit": "Pcs", "description": "High performance oil filter"},
-            {"name": "Fuel Filter", "category": "Filter", "available_quantity": 120.0, "unit": "Pcs", "description": "Primary fuel filter assembly"},
-            {"name": "Air Filter", "category": "Filter", "available_quantity": 90.0, "unit": "Pcs", "description": "Heavy-duty dual stage air filter"},
-            {"name": "Hydraulic Oil", "category": "Oil", "available_quantity": 400.0, "unit": "Liters", "description": "Premium hydraulic oil grade 68"},
-            {"name": "Engine Oil (5L)", "category": "Oil", "available_quantity": 250.0, "unit": "Pcs", "description": "Engine Oil 15W-40 5L pack"},
-            {"name": "Fan Belt", "category": "Belt", "available_quantity": 80.0, "unit": "Pcs", "description": "Alternator & fan drive belt"},
-            {"name": "Brake Shoe", "category": "Brake", "available_quantity": 110.0, "unit": "Pcs", "description": "Rear brake shoe replacement"},
-            {"name": "Clutch Plate", "category": "Transmission", "available_quantity": 45.0, "unit": "Pcs", "description": "Heavy duty clutch plate assembly"},
-            {"name": "Grease Tube", "category": "Lubricant", "available_quantity": 300.0, "unit": "Pcs", "description": "Multi-purpose grease tube 400g"}
+            {"name": "Engine Oil Filter", "category": "Filter", "available_quantity": 150.0, "unit_price": 350.0, "unit": "Pcs", "description": "High performance oil filter"},
+            {"name": "Fuel Filter", "category": "Filter", "available_quantity": 120.0, "unit_price": 450.0, "unit": "Pcs", "description": "Primary fuel filter assembly"},
+            {"name": "Air Filter", "category": "Filter", "available_quantity": 90.0, "unit_price": 1200.0, "unit": "Pcs", "description": "Heavy-duty dual stage air filter"},
+            {"name": "Hydraulic Oil", "category": "Oil", "available_quantity": 400.0, "unit_price": 250.0, "unit": "Liters", "description": "Premium hydraulic oil grade 68"},
+            {"name": "Engine Oil (5L)", "category": "Oil", "available_quantity": 250.0, "unit_price": 1850.0, "unit": "Pcs", "description": "Engine Oil 15W-40 5L pack"},
+            {"name": "Fan Belt", "category": "Belt", "available_quantity": 80.0, "unit_price": 500.0, "unit": "Pcs", "description": "Alternator & fan drive belt"},
+            {"name": "Brake Shoe", "category": "Brake", "available_quantity": 110.0, "unit_price": 850.0, "unit": "Pcs", "description": "Rear brake shoe replacement"},
+            {"name": "Clutch Plate", "category": "Transmission", "available_quantity": 45.0, "unit_price": 3500.0, "unit": "Pcs", "description": "Heavy duty clutch plate assembly"},
+            {"name": "Grease Tube", "category": "Lubricant", "available_quantity": 300.0, "unit_price": 150.0, "unit": "Pcs", "description": "Multi-purpose grease tube 400g"}
         ]
         
         seeded_parts = []

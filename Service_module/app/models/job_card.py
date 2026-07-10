@@ -1,7 +1,7 @@
 import uuid
 import random
 from datetime import datetime
-from sqlalchemy import Column, String, DateTime, Uuid, ForeignKey, Integer, event
+from sqlalchemy import Column, String, DateTime, Uuid, ForeignKey, Integer, Float, event
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 from app.models.base import Base
@@ -27,10 +27,14 @@ class JobCard(Base):
     complaint = Column(String, nullable=False)
     additional_complaint_notes = Column(String, nullable=True)
     priority = Column(String, nullable=False)
-    status = Column(String, nullable=False, default="Assigned") # Assigned, In Progress, Waiting For Parts, Completed, Closed
+    status = Column(String, nullable=False, default="Assigned") 
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     assigned_at = Column(DateTime(timezone=True), server_default=func.now())
+    started_at = Column(DateTime(timezone=True), nullable=True)
     completed_at = Column(DateTime(timezone=True), nullable=True)
+    actual_service_duration = Column(Float, nullable=True)
+    mechanic_notes = Column(String, nullable=True)
+    work_summary = Column(String, nullable=True)
 
     # Inspection details (filled post inspection)
     observed_problem = Column(String, nullable=True)

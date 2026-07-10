@@ -81,15 +81,15 @@ def simulate_lifecycle():
         # Seed Spare Parts Catalogue
         print("Seeding Spare Parts Catalogue...")
         parts_data = [
-            {"name": "Engine Oil Filter", "category": "Filter", "available_quantity": 150.0, "unit": "Pcs", "description": "High performance oil filter"},
-            {"name": "Fuel Filter", "category": "Filter", "available_quantity": 120.0, "unit": "Pcs", "description": "Primary fuel filter assembly"},
-            {"name": "Air Filter", "category": "Filter", "available_quantity": 90.0, "unit": "Pcs", "description": "Heavy-duty dual stage air filter"},
-            {"name": "Hydraulic Oil", "category": "Oil", "available_quantity": 400.0, "unit": "Liters", "description": "Premium hydraulic oil grade 68"},
-            {"name": "Engine Oil (5L)", "category": "Oil", "available_quantity": 250.0, "unit": "Pcs", "description": "Engine Oil 15W-40 5L pack"},
-            {"name": "Fan Belt", "category": "Belt", "available_quantity": 80.0, "unit": "Pcs", "description": "Alternator & fan drive belt"},
-            {"name": "Brake Shoe", "category": "Brake", "available_quantity": 110.0, "unit": "Pcs", "description": "Rear brake shoe replacement"},
-            {"name": "Clutch Plate", "category": "Transmission", "available_quantity": 45.0, "unit": "Pcs", "description": "Heavy duty clutch plate assembly"},
-            {"name": "Grease Tube", "category": "Lubricant", "available_quantity": 300.0, "unit": "Pcs", "description": "Multi-purpose grease tube 400g"}
+            {"name": "Engine Oil Filter", "category": "Filter", "available_quantity": 150.0, "unit_price": 350.0, "unit": "Pcs", "description": "High performance oil filter"},
+            {"name": "Fuel Filter", "category": "Filter", "available_quantity": 120.0, "unit_price": 450.0, "unit": "Pcs", "description": "Primary fuel filter assembly"},
+            {"name": "Air Filter", "category": "Filter", "available_quantity": 90.0, "unit_price": 1200.0, "unit": "Pcs", "description": "Heavy-duty dual stage air filter"},
+            {"name": "Hydraulic Oil", "category": "Oil", "available_quantity": 400.0, "unit_price": 250.0, "unit": "Liters", "description": "Premium hydraulic oil grade 68"},
+            {"name": "Engine Oil (5L)", "category": "Oil", "available_quantity": 250.0, "unit_price": 1850.0, "unit": "Pcs", "description": "Engine Oil 15W-40 5L pack"},
+            {"name": "Fan Belt", "category": "Belt", "available_quantity": 80.0, "unit_price": 500.0, "unit": "Pcs", "description": "Alternator & fan drive belt"},
+            {"name": "Brake Shoe", "category": "Brake", "available_quantity": 110.0, "unit_price": 850.0, "unit": "Pcs", "description": "Rear brake shoe replacement"},
+            {"name": "Clutch Plate", "category": "Transmission", "available_quantity": 45.0, "unit_price": 3500.0, "unit": "Pcs", "description": "Heavy duty clutch plate assembly"},
+            {"name": "Grease Tube", "category": "Lubricant", "available_quantity": 300.0, "unit_price": 150.0, "unit": "Pcs", "description": "Multi-purpose grease tube 400g"}
         ]
         for p in parts_data:
             part = SparePart(**p)
@@ -246,44 +246,170 @@ def simulate_lifecycle():
         except HTTPException as he:
             print(f"   [System Action] Edit blocked correctly: '{he.detail}'")
 
-        print("\nUpdating Job Card status back to 'In Progress' to resume work...")
-        job_card = job_card_service.update_job_card_status(db, job_card_id=job_card.id, status_name="In Progress")
+        # Step 7: Mechanic Collects Parts & Begins Travel
+        print_separator("Step 7: Mechanic Collects Parts & Starts Travel")
+        print("Mechanic collects the issued parts from the warehouse...")
+        slip = material_issue_service.update_slip(db, slip_id=slip.id, slip_update=MaterialIssueSlipUpdate(status="Collected"))
+        print(f"Material Issue Slip status updated: {slip.slip_number} | Status: {slip.status}")
+
+        print("\nMechanic starts travelling to customer location...")
+        job_card = job_card_service.update_job_card_status(db, job_card_id=job_card.id, status_name="Travelling")
+        print_job_card_state(db, job_card.id)
+        
+        # Verify parent request
+        db.refresh(service_request)
+        print(f"   [Parent Request Status] {service_request.status}")
+        print_timeline_history(db, job_card.id)
+
+        # Step 8: Mechanic Arrives (Reached Customer)
+        print_separator("Step 8: Mechanic Arrives at Customer Site")
+        print("Mechanic registers arrival...")
+        from app.service.service_execution.services.service_execution import service_execution_service
+        job_card = service_execution_service.arrived(db, job_card_id=job_card.id)
         print_job_card_state(db, job_card.id)
         print_timeline_history(db, job_card.id)
 
-        # Step 8: Service Completion
-        print_separator("Step 8: Servicing Completed successfully")
-        print("Recording completion details and updating status to 'Completed'...")
+        # Step 9: Service Starts
+        print_separator("Step 9: Service Starts (Service Started)")
+        print("Starting tractor servicing...")
+        job_card = service_execution_service.start(db, job_card_id=job_card.id)
+        print_job_card_state(db, job_card.id)
+        print(f"   Started At: {job_card.started_at}")
+        print_timeline_history(db, job_card.id)
+
+        # Step 10: Repair In Progress & Parts Consumption Logging
+        print_separator("Step 10: Repairs in Progress & Recording Parts Used")
+        print("Transitioning job to 'Repair In Progress'...")
+        job_card = service_execution_service.progress(db, job_card_id=job_card.id)
+        print_job_card_state(db, job_card.id)
+
+        print("\nMechanic logs actual parts consumed versus returned to warehouse...")
+        # Slip has 2 items: Engine Oil (5L) (issued: 2.0) and Engine Oil Filter (issued: 3.0)
+        from app.service.parts_consumption.services.parts_consumption import parts_consumption_service
+        from app.service.parts_consumption.schemas.parts_consumption import PartsConsumptionUpdate
         
-        completion = JobCardUpdate(
-            work_performed="Replaced damaged intake valve seat guide inserts, installed new intake valve set, ground and seated valves, reassembled head, and tested.",
-            mechanic_remarks="Tractor engine misfire resolved. Horsepower output restored to specs.",
-            service_summary="Replaced intake valves & guide inserts."
+        db_items = db.query(MaterialIssueItem).filter(MaterialIssueItem.slip_id == slip.id).all()
+        oil_item = next(i for i in db_items if i.item_name == "Engine Oil (5L)")
+        filter_item = next(i for i in db_items if i.item_name == "Engine Oil Filter")
+
+        # Record Engine Oil (5L) consumption: Used 2, Returned 0
+        parts_consumption_service.record_consumption(
+            db, slip_id=slip.id, item_id=oil_item.id,
+            consumption_in=PartsConsumptionUpdate(consumed_quantity=2.0, returned_quantity=0.0, remarks="All oil filled in crankcase")
         )
-        job_card_service.update_job_card(db, job_card_id=job_card.id, job_card_update=completion)
-        job_card = job_card_service.update_job_card_status(db, job_card_id=job_card.id, status_name="Completed")
+        # Record Filter consumption: Used 2, Returned 1
+        parts_consumption_service.record_consumption(
+            db, slip_id=slip.id, item_id=filter_item.id,
+            consumption_in=PartsConsumptionUpdate(consumed_quantity=2.0, returned_quantity=1.0, remarks="Only 2 filters replaced, 1 extra returned")
+        )
+
+        db.refresh(slip)
+        print("\n   --- Actual Parts Consumption Recorded ---")
+        for idx, item in enumerate(slip.items):
+            print(f"    • {idx+1}. {item.item_name} | Issued: {item.issued_quantity} | Used: {item.consumed_quantity} | Returned: {item.returned_quantity} | Remarks: {item.remarks}")
+
+        # Step 11: Service Completion
+        print_separator("Step 11: Repair Works Completed")
+        print("Recording servicing details and completing Job...")
+        from app.service.service_execution.schemas.service_execution import JobCardComplete
+        
+        complete_payload = JobCardComplete(
+            work_performed="Replaced engine oil and 2 oil filters, flushed system, re-tensioned alternator fan belt.",
+            mechanic_remarks="Engine misfire resolved. Smooth operations restored.",
+            service_summary="Oil & filter swap, general engine maintenance",
+            actual_service_duration=1.5
+        )
+        job_card = service_execution_service.complete(db, job_card_id=job_card.id, complete_in=complete_payload)
         
         print_job_card_state(db, job_card.id)
-        print(f"   [Completion Record] Work Performed: {job_card.work_performed[:90]}...")
-        print(f"   [Completion Record] Summary: {job_card.service_summary}")
+        print(f"   Completed At: {job_card.completed_at}")
+        print(f"   Actual Service Duration: {job_card.actual_service_duration} hrs")
         
+        db.refresh(service_request)
+        print(f"   [Parent Request Status] {service_request.status}")
         print_mechanic_state(db, job_card.mechanic_id)
         print_timeline_history(db, job_card.id)
 
-        # Step 9: Administrator Archives / Closes Job Card (Closed)
-        print_separator("Step 9: Admin Closes & Archives Job Card (Read-Only Lock)")
-        print("Admin updates status to 'Closed'...")
-        job_card = job_card_service.update_job_card_status(db, job_card_id=job_card.id, status_name="Closed")
-        print_job_card_state(db, job_card.id)
+        # Step 12: Invoicing & Billing
+        print_separator("Step 12: Automated Invoice Generation")
+        print("Generating billing invoice based on labor charges & consumed parts...")
+        from app.service.billing.services.billing import billing_service
+        from app.service.invoice.schemas.invoice import InvoiceCreate, PaymentRecord
+        
+        # Engine Oil (5L) price = 1850. Consumed 2.0 = 3700.0
+        # Engine Oil Filter price = 350. Consumed 2.0 = 700.0
+        # Parts Total = 4400.0
+        # Labour Total = 100 (inspection) + 400 (repair) + 150 (visiting) = 650.0
+        # Subtotal = 5050.0
+        # GST (18%) = 5050 * 0.18 = 909.0
+        # Discount = 159.0
+        # Grand Total = 5050 + 909.0 - 159.0 = 5800.0
+        invoice_in = InvoiceCreate(
+            job_card_id=job_card.id,
+            inspection_charges=100.0,
+            repair_charges=400.0,
+            visiting_charges=150.0,
+            other_charges=0.0,
+            discount_amount=159.0
+        )
+        invoice = billing_service.generate_invoice(db, invoice_in=invoice_in)
+        print(f"Invoice Generated: {invoice.invoice_number} | Status: {invoice.payment_status}")
+        print("   --- Invoicing Cost Breakdown ---")
+        print(f"    • Parts Subtotal:  Rs. {invoice.parts_total}")
+        print(f"    • Labour Subtotal: Rs. {invoice.labour_total}")
+        print(f"    • GST (18%):       Rs. {invoice.gst_amount}")
+        print(f"    • Discount:        Rs. {invoice.discount_amount}")
+        print(f"    • Grand Total:     Rs. {invoice.grand_total}")
         print_timeline_history(db, job_card.id)
 
-        # Verify Read-Only Constraint
-        print("\nVerifying Read-Only Constraint on Closed Job Card...")
+        # Step 13: Payment Received & Inventory Notification
+        print_separator("Step 13: Processing Customer Payment & Notifying Inventory")
+        print(f"Customer pays grand total Rs. {invoice.grand_total} via UPI...")
+        payment_payload = PaymentRecord(invoice_id=invoice.id, payment_amount=invoice.grand_total, payment_mode="UPI")
+        invoice = billing_service.record_payment(db, payment_in=payment_payload)
+        print(f"Invoice Payment Status: {invoice.payment_status} | Paid via: {invoice.payment_mode}")
+        print_timeline_history(db, job_card.id)
+
+        # Step 14: Job Closure (Locking Job Card)
+        print_separator("Step 14: Job Closure & Editing Lock")
+        print("Closing and archiving Job Card...")
+        from app.service.feedback.services.closure import job_closure_service
+        job_card = job_closure_service.close_job(db, job_card_id=job_card.id)
+        print_job_card_state(db, job_card.id)
+        
+        # Verify parent request
+        db.refresh(service_request)
+        print(f"   [Parent Request Status] {service_request.status}")
+        print_timeline_history(db, job_card.id)
+
+        # Verify editing lock
+        print("\nVerifying Read-Only Edit Lock on Closed Job Card...")
         try:
-            # Try to edit details
-            job_card_service.update_job_card(db, job_card_id=job_card.id, job_card_update=JobCardUpdate(mechanic_remarks="Trying to edit"))
+            job_card_service.update_job_card(db, job_card_id=job_card.id, job_card_update=JobCardUpdate(additional_complaint_notes="Sneaking edit"))
         except HTTPException as he:
-            print(f"   [System Action] Edit was blocked correctly: '{he.detail}'")
+            print(f"   [System Action] Edit blocked correctly: '{he.detail}'")
+
+        # Step 15: Customer Feedback & History Audit
+        print_separator("Step 15: Customer Feedback & Service History")
+        print("Customer leaves rating and feedback comments...")
+        from app.service.feedback.services.feedback import feedback_service
+        from app.service.feedback.schemas.feedback import FeedbackCreate
+        
+        feedback_in = FeedbackCreate(rating=5, comments="Fantastic work! Sagar was highly professional.", satisfied=True, recommend=True)
+        feedback = feedback_service.submit_feedback(db, job_card_id=job_card.id, feedback_in=feedback_in)
+        print(f"Feedback Logged | Rating: {feedback.rating}/5 | Satisfied: {feedback.satisfied} | Remarks: '{feedback.comments}'")
+
+        print("\nCompiling complete Customer Service History...")
+        from app.service.history.services.history import service_history_service
+        history = service_history_service.get_customer_service_history(db, customer_id=customer.id)
+        print(f"Service History records found for customer {customer.name}: {len(history)}")
+        for idx, entry in enumerate(history):
+            print(f"    • Entry {idx+1}: Job #{entry['job_card_number']} | Date: {entry['service_date']} | Status: {entry['status']}")
+            print(f"      - Complaint: '{entry['complaint']}'")
+            print(f"      - Work Performed: '{entry['work_performed']}'")
+            print(f"      - Assigned Mechanic: {entry['mechanic_name']}")
+            print(f"      - Invoiced Grand Total: Rs. {entry['invoice']['grand_total'] if entry['invoice'] else 'N/A'}")
+            print(f"      - Parts Used: {entry['parts_used']}")
 
         print("\nEnd-to-End Simulation Finished Successfully!")
 
@@ -296,3 +422,4 @@ def simulate_lifecycle():
 
 if __name__ == "__main__":
     simulate_lifecycle()
+

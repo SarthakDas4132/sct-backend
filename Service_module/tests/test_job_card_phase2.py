@@ -114,8 +114,8 @@ def test_allowed_status_transitions(client, db_session):
     response = client.patch(f"/api/v1/jobcards/{jc_id}/status", json={"status": "Completed"})
     assert response.status_code == 200
 
-    # 8. Completed -> Closed (Allowed)
-    response = client.patch(f"/api/v1/jobcards/{jc_id}/status", json={"status": "Closed"})
+    # 8. Completed -> Closed (Allowed with admin override since no invoice exists in this test)
+    response = client.patch(f"/api/v1/jobcards/{jc_id}/status?admin_override=true", json={"status": "Closed"})
     assert response.status_code == 200
 
 def test_inspection_submission(client, db_session):
@@ -177,10 +177,10 @@ def test_closed_jobs_read_only_and_override(client, db_session):
     _, _, _, _, _, job_card = create_seeded_entities(db_session)
     jc_id = str(job_card.id)
 
-    # Transition to Closed
+    # Transition to Closed (needs admin_override=true since no billing exists)
     client.patch(f"/api/v1/jobcards/{jc_id}/status", json={"status": "In Progress"})
     client.patch(f"/api/v1/jobcards/{jc_id}/status", json={"status": "Completed"})
-    client.patch(f"/api/v1/jobcards/{jc_id}/status", json={"status": "Closed"})
+    client.patch(f"/api/v1/jobcards/{jc_id}/status?admin_override=true", json={"status": "Closed"})
 
     # Try to modify closed job card (should fail)
     response = client.patch(f"/api/v1/jobcards/{jc_id}", json={"additional_complaint_notes": "Attempting edit"})
