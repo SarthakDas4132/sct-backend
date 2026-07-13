@@ -9,4 +9,5 @@ pip install -r requirements_render.txt
 mkdir -p uploads/products uploads/warranties
 
 # Run database migrations
+export PYTHONPATH=.
 alembic upgrade head
