@@ -20,8 +20,6 @@ services:
         value: "Inventory & Billing System"
       - key: DEBUG
         value: "false"
-      - key: CORS_ORIGINS
-        value: "*"
       - key: LOW_STOCK_THRESHOLD
         value: "10"
       - key: OCR_PROVIDER
