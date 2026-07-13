@@ -7,3 +7,6 @@ pip install -r requirements_render.txt
 
 # Create upload directories
 mkdir -p uploads/products uploads/warranties
+
+# Run database migrations
+alembic upgrade head
