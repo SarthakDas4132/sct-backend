@@ -1,20 +1,54 @@
-<<<<<<< HEAD
-﻿venv/
-=======
+# Virtual environments
 venv/
 .venv/
->>>>>>> 8e92e3e1a77976101eee7ce21bf024e3038a07ea
-__pycache__/
-*.pyc
-*.pyc.*
+**/venv/
+**/.venv/
+
+# Backup folders
+TractorOS_backup/
+
+# Python cache & compiler output
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+**/*.pyd
+
+# Local databases
+*.db
+**/*.db
+**/*.sqlite
+
+# Environment configuration (secrets)
 .env
-<<<<<<< HEAD
+**/.env
+!.env.example
+!**/.env.example
+
+# Pytest and coverage reports
+**/.pytest_cache/
+**/htmlcov/
+**/.coverage
+**/.coverage.*
+
+# IDEs and editors
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
+
+# OS generated files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store
+
+# Alembic migrations
 alembic/versions/*
 !alembic/versions/20260630_0006_quotation_module.py
 !alembic/versions/20260703_0007_notifications_audit_logs.py
-=======
 procurement.db
 scratch/
-.pytest_cache/
 .tempmediaStorage/
->>>>>>> 8e92e3e1a77976101eee7ce21bf024e3038a07ea

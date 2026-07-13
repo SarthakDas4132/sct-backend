@@ -1,0 +1,5 @@
+$kind: http-request
+name: http://127.0.0.1:8000/bills/1/invoice
+url: http://127.0.0.1:8000/bills/1/invoice
+method: GET
+order: 1781587196613

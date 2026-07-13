@@ -21,6 +21,17 @@ class Settings(BaseSettings):
         default="postgresql+psycopg2://postgres:postgres@localhost:5432/inventory_billing"
     )
     database_echo: bool = False
+
+    @field_validator("database_url", mode="before")
+    @classmethod
+    def fix_postgres_url(cls, value: object) -> str:
+        """Render.com gives postgres:// but SQLAlchemy needs postgresql+psycopg2://"""
+        v = str(value)
+        if v.startswith("postgres://"):
+            v = v.replace("postgres://", "postgresql+psycopg2://", 1)
+        elif v.startswith("postgresql://"):
+            v = v.replace("postgresql://", "postgresql+psycopg2://", 1)
+        return v
     cors_origins: List[str] = Field(default_factory=lambda: ["*"])
     low_stock_threshold: int = 10
     company_name: str = "Mahindra Tractors."
@@ -34,6 +45,9 @@ class Settings(BaseSettings):
     api_v1_str: str = "/api/v1"
     secret_key: str = "changeme-use-a-long-random-secret-in-production"
     access_token_expire_minutes: int = 60 * 24
+
+    OCR_PROVIDER: str = "mock"
+    GEMINI_API_KEY: str | None = None
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 

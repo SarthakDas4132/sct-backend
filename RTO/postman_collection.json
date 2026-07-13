@@ -1,0 +1,541 @@
+{
+  "info": {
+    "_postman_id": "c1f77d33-4f9e-4e4b-bb26-d62ee8153b6b",
+    "name": "TractorOS - RTO & Compliance Module",
+    "description": "Postman Collection for testing all features of the TractorOS Registration, Compliance, and central Document Management Module.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Auth",
+      "item": [
+        {
+          "name": "Login (Junnar Executive)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.access_token) {",
+                  "    pm.collectionVariables.set(\"jwt_token\", jsonData.access_token);",
+                  "    console.log(\"Saved jwt_token variable!\");",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "junnar_exec",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "password123",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login (RTO Manager)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.access_token) {",
+                  "    pm.collectionVariables.set(\"jwt_token\", jsonData.access_token);",
+                  "    console.log(\"Saved jwt_token variable!\");",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "rto_manager",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "password123",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Profile (/me)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/auth/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "2. Cases",
+      "item": [
+        {
+          "name": "Create Case - NEW",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.id) {",
+                  "    pm.collectionVariables.set(\"case_id\", jsonData.id);",
+                  "    console.log(\"Saved case_id:\", jsonData.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "json",
+              "json": "{\n    \"case_type\": \"NEW\",\n    \"customer_name\": \"Rajesh Kumar\",\n    \"customer_mobile\": \"9876543210\",\n    \"customer_email\": \"rajesh@gmail.com\",\n    \"registration_number\": \"MH-14-FU-1234\",\n    \"model\": \"Mahindra Arjun Ultra 605\",\n    \"invoice_number\": \"INV-2026-001\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/cases/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cases",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Case - TRANSFER",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "json",
+              "json": "{\n    \"case_type\": \"TRANSFER\",\n    \"buyer_name\": \"Amit Shah\",\n    \"buyer_mobile\": \"9999988888\",\n    \"buyer_email\": \"amit@buyer.com\",\n    \"seller_name\": \"Vijay Mallya\",\n    \"seller_mobile\": \"7777766666\",\n    \"seller_email\": \"vijay@seller.com\",\n    \"registration_number\": \"MH-12-RS-5678\",\n    \"model\": \"Sonalika DI 35\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/cases/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cases",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Case Details",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/cases/{{case_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cases",
+                "{{case_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Search & Filter Cases",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/cases/?search=Rajesh&branch=Junnar&case_type=NEW",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cases",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "Rajesh"
+                },
+                {
+                  "key": "branch",
+                  "value": "Junnar"
+                },
+                {
+                  "key": "case_type",
+                  "value": "NEW"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Add Case Remark",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "json",
+              "json": "{\n    \"content\": \"Manually matched Aadhaar photo with customer registration database successfully.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/cases/{{case_id}}/remarks",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cases",
+                "{{case_id}}",
+                "remarks"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "3. Documents",
+      "item": [
+        {
+          "name": "Upload Aadhaar File",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "category",
+                  "value": "CUSTOMER",
+                  "type": "text"
+                },
+                {
+                  "key": "document_type",
+                  "value": "Aadhaar",
+                  "type": "text"
+                },
+                {
+                  "key": "party_type",
+                  "value": "CUSTOMER",
+                  "type": "text"
+                },
+                {
+                  "key": "provider",
+                  "value": "manual",
+                  "type": "text"
+                },
+                {
+                  "key": "file",
+                  "description": "Upload a PDF or image file",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/documents/{{case_id}}/upload",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "documents",
+                "{{case_id}}",
+                "upload"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Reject Document Verification",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "json",
+              "json": "{\n    \"document_category\": \"CUSTOMER\",\n    \"document_type\": \"Aadhaar\",\n    \"party_type\": \"CUSTOMER\",\n    \"status\": \"Rejected\",\n    \"remarks\": \"Aadhaar address is cut off on the right margin and unreadable.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/documents/{{case_id}}/verify",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "documents",
+                "{{case_id}}",
+                "verify"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Approve Document Verification",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "json",
+              "json": "{\n    \"document_category\": \"CUSTOMER\",\n    \"document_type\": \"Aadhaar\",\n    \"party_type\": \"CUSTOMER\",\n    \"status\": \"Verified\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/documents/{{case_id}}/verify",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "documents",
+                "{{case_id}}",
+                "verify"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "4. Dashboard",
+      "item": [
+        {
+          "name": "Get Dashboard KPIs",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/dashboard/stats?branch=Junnar",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dashboard",
+                "stats"
+              ],
+              "query": [
+                {
+                  "key": "branch",
+                  "value": "Junnar"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Analytical Reports (Manager/Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/dashboard/reports",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dashboard",
+                "reports"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8002/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "jwt_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "case_id",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+$kind: http-request
+name: http://127.0.0.1:8000/customers
+url: http://127.0.0.1:8000/customers
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"name\": \"Vedant\",\r
+
+    \  \"mobile\": \"9822950559\",\r
+
+    \  \"email\": \"ved21@gmail.com\",\r
+
+    \  \"address\": \"abc.pqr\",\r
+
+    \  \"city\": \"pune\",\r
+
+    \  \"state\": \"maha\",\r
+
+    \  \"pincode\": \"432312\"\r
+
+    }"
+order: 1781771159128

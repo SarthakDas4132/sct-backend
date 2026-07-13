@@ -1,0 +1,423 @@
+{
+  "info": {
+    "_postman_id": "c1f88c3a-9128-4e4b-912b-3a3f5a9f23e1",
+    "name": "TractorOS - Module 1: Procurement & Goods Arrival (Simplified)",
+    "description": "Official Postman Collection for Module 1 of TractorOS ERP system.\n\nEndpoints:\n- Auth\n- Item Master (name only)\n- Procurement Manual (POST /procurements/manual)\n- Procurement OCR (POST /procurements/ocr/extract & POST /procurements/ocr/confirm)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "item_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "procurement_id",
+      "value": "1",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Authentication",
+      "item": [
+        {
+          "name": "Register Procurement Executive",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"procurement_user\",\n  \"email\": \"procurement@tractoros.com\",\n  \"password\": \"securepassword123\",\n  \"full_name\": \"Rajesh Executive\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/register",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "register"]
+            }
+          }
+        },
+        {
+          "name": "Login Procurement Executive",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.access_token) {",
+                  "    pm.collectionVariables.set('token', jsonData.access_token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "procurement_user",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "securepassword123",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Item Master",
+      "item": [
+        {
+          "name": "Create Item Master Entry",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.id) {",
+                  "    pm.collectionVariables.set('item_id', jsonData.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Brake Pad\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/items",
+              "host": ["{{base_url}}"],
+              "path": ["items"]
+            }
+          }
+        },
+        {
+          "name": "List Item Master Entries",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/items",
+              "host": ["{{base_url}}"],
+              "path": ["items"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Procurement Workflow",
+      "item": [
+        {
+          "name": "Manual Procurement Entry",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.id) {",
+                  "    pm.collectionVariables.set('procurement_id', jsonData.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"notes\": \"Manual shipment arrival at gate 1\",\n  \"items\": [\n    {\n      \"item_name\": \"Brake Pad\",\n      \"quantity_received\": 20\n    },\n    {\n      \"item_name\": \"Engine Oil\",\n      \"quantity_received\": 15\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/procurements/manual",
+              "host": ["{{base_url}}"],
+              "path": ["procurements", "manual"]
+            }
+          }
+        },
+        {
+          "name": "OCR Extract",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/procurements/ocr/extract",
+              "host": ["{{base_url}}"],
+              "path": ["procurements", "ocr", "extract"]
+            }
+          }
+        },
+        {
+          "name": "OCR Confirm",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"notes\": \"Confirmed OCR results for invoice #123\",\n  \"items\": [\n    {\n      \"item_name\": \"Brake Pad\",\n      \"quantity_received\": 20\n    },\n    {\n      \"item_name\": \"Engine Oil\",\n      \"quantity_received\": 15\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/procurements/ocr/confirm",
+              "host": ["{{base_url}}"],
+              "path": ["procurements", "ocr", "confirm"]
+            }
+          }
+        },
+        {
+          "name": "List All Procurements",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/procurements",
+              "host": ["{{base_url}}"],
+              "path": ["procurements"]
+            }
+          }
+        },
+        {
+          "name": "Get Procurement by ID",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/procurements/{{procurement_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["procurements", "{{procurement_id}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. PDI Verification",
+      "item": [
+        {
+          "name": "Get Procurement PDI Details",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/pdi/{{procurement_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pdi",
+                "{{procurement_id}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Scan Barcode (Success/Pending)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"barcode\": \"{{procurement_id}}-1-1\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/pdi/scan",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pdi",
+                "scan"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Procurement PDI Summary",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/pdi/{{procurement_id}}/summary",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pdi",
+                "{{procurement_id}}",
+                "summary"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

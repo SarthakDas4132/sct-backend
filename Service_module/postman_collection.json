@@ -1,0 +1,482 @@
+{
+  "info": {
+    "_postman_id": "a90df791-381a-4648-9bf5-c6ee8153b6fa",
+    "name": "TractorOS - Service Module (Full Phase 1 to 4)",
+    "description": "Postman Collection for testing all features of the TractorOS Service Module (auto-assignment, job cards, parts issue, execution, invoicing, payment, feedback, and history).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8001/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "customer_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "tractor_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "mechanic_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "branch_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "job_card_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "slip_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "slip_item_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "spare_part_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "invoice_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "media_id",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Baseline Configurations",
+      "item": [
+        {
+          "name": "List Branches",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/branches"
+          }
+        },
+        {
+          "name": "List Mechanics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/mechanics"
+          }
+        },
+        {
+          "name": "List Customers",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/customers"
+          }
+        },
+        {
+          "name": "List Tractors",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/tractors"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Service Request & Auto-Assignment",
+      "item": [
+        {
+          "name": "Create Service Request (Triggers Job Card Auto-Creation)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_id\": \"{{customer_id}}\",\n  \"tractor_id\": \"{{tractor_id}}\",\n  \"complaint\": \"Intake valve misfire & start lag\",\n  \"priority\": \"High\",\n  \"preferred_date\": \"2026-07-10\",\n  \"customer_latitude\": 19.1158,\n  \"customer_longitude\": 73.9719\n}"
+            },
+            "url": "{{base_url}}/service-requests"
+          }
+        },
+        {
+          "name": "List Service Requests",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/service-requests"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Diagnostics & Part Allocation",
+      "item": [
+        {
+          "name": "List All Job Cards",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/jobcards"
+          }
+        },
+        {
+          "name": "Accept Job (Transition to In Progress)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"In Progress\"\n}"
+            },
+            "url": "{{base_url}}/jobcards/{{job_card_id}}/status"
+          }
+        },
+        {
+          "name": "Submit Inspection Diagnostic",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"observed_problem\": \"Valves seat inserts are worn out.\",\n  \"diagnosis\": \"Replace engine valves and Swop Engine Oil.\",\n  \"estimated_repair_time\": 3.5,\n  \"service_type\": \"Field\",\n  \"inspection_notes\": \"Needs 2 filters and 2 oil containers.\"\n}"
+            },
+            "url": "{{base_url}}/jobcards/{{job_card_id}}/inspection"
+          }
+        },
+        {
+          "name": "GET Spare Parts Catalogue",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/service/spare-parts"
+          }
+        },
+        {
+          "name": "Create Material Issue Slip (Draft Cart)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"job_card_id\": \"{{job_card_id}}\",\n  \"mechanic_id\": \"{{mechanic_id}}\",\n  \"branch_id\": \"{{branch_id}}\"\n}"
+            },
+            "url": "{{base_url}}/material-slips"
+          }
+        },
+        {
+          "name": "Add Part to Cart",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"inventory_item_id\": \"{{spare_part_id}}\",\n  \"requested_quantity\": 3.0,\n  \"remarks\": \"Required for servicing\"\n}"
+            },
+            "url": "{{base_url}}/material-slips/{{slip_id}}/items"
+          }
+        },
+        {
+          "name": "Request Issue Slip",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Requested\"\n}"
+            },
+            "url": "{{base_url}}/material-slips/{{slip_id}}"
+          }
+        },
+        {
+          "name": "Issue Parts (Simulate Warehouse OUT)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Issued\"\n}"
+            },
+            "url": "{{base_url}}/material-slips/{{slip_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Execution & Parts Consumption",
+      "item": [
+        {
+          "name": "Start Travelling to Customer",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Travelling\"\n}"
+            },
+            "url": "{{base_url}}/jobcards/{{job_card_id}}/status"
+          }
+        },
+        {
+          "name": "Register Arrived at Customer",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": "{{base_url}}/jobcards/{{job_card_id}}/arrived"
+          }
+        },
+        {
+          "name": "Start Servicing (Service Started)",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": "{{base_url}}/jobcards/{{job_card_id}}/start"
+          }
+        },
+        {
+          "name": "Set Job In Progress (Repair In Progress)",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": "{{base_url}}/jobcards/{{job_card_id}}/progress"
+          }
+        },
+        {
+          "name": "Record Part Consumption (Used + Returned)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"consumed_quantity\": 2.0,\n  \"returned_quantity\": 1.0,\n  \"remarks\": \"Used 2, returned 1 extra\"\n}"
+            },
+            "url": "{{base_url}}/material-slips/{{slip_id}}/items/{{slip_item_id}}/consumption"
+          }
+        },
+        {
+          "name": "Upload Media Attachment",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "media_type",
+                  "value": "Before Image",
+                  "type": "text"
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "url": "{{base_url}}/jobcards/{{job_card_id}}/media"
+          }
+        },
+        {
+          "name": "Get Job Card Media",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/jobcards/{{job_card_id}}/media"
+          }
+        },
+        {
+          "name": "Delete Media Attachment",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{base_url}}/media/{{media_id}}"
+          }
+        },
+        {
+          "name": "Complete Servicing (Service Completed)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"work_performed\": \"Replaced valves and swoped oil.\",\n  \"mechanic_remarks\": \"Service completed successfully.\",\n  \"service_summary\": \"Overhauled cylinder heads.\",\n  \"actual_service_duration\": 2.5\n}"
+            },
+            "url": "{{base_url}}/jobcards/{{job_card_id}}/complete"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Billing & Invoicing",
+      "item": [
+        {
+          "name": "Generate Invoice",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"job_card_id\": \"{{job_card_id}}\",\n  \"inspection_charges\": 100.0,\n  \"repair_charges\": 400.0,\n  \"visiting_charges\": 150.0,\n  \"other_charges\": 0.0,\n  \"discount_amount\": 150.0\n}"
+            },
+            "url": "{{base_url}}/billing/invoice"
+          }
+        },
+        {
+          "name": "Get Invoice Details",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/billing/invoice/{{invoice_id}}"
+          }
+        },
+        {
+          "name": "Record Payment (UPI/Cash)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"invoice_id\": \"{{invoice_id}}\",\n  \"payment_amount\": 5800.0,\n  \"payment_mode\": \"UPI\"\n}"
+            },
+            "url": "{{base_url}}/billing/payment"
+          }
+        },
+        {
+          "name": "Get Invoices History",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/billing/history?customer_id={{customer_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Closure & Customer Feedback",
+      "item": [
+        {
+          "name": "Close Job Card",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": "{{base_url}}/jobcards/{{job_card_id}}/close"
+          }
+        },
+        {
+          "name": "Submit Customer Feedback",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rating\": 5,\n  \"comments\": \"Fast resolution and good mechanic response!\",\n  \"satisfied\": true,\n  \"recommend\": true\n}"
+            },
+            "url": "{{base_url}}/jobcards/{{job_card_id}}/feedback"
+          }
+        },
+        {
+          "name": "GET Customer Feedback",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/jobcards/{{job_card_id}}/feedback"
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Customer History",
+      "item": [
+        {
+          "name": "GET Complete Service History",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/customers/{{customer_id}}/service-history"
+          }
+        }
+      ]
+    }
+  ]
+}
